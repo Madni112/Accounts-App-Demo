@@ -24,10 +24,3 @@ SELECT DISTINCT TRIM(city), NULL::TEXT
 FROM public.customers
 WHERE city IS NOT NULL AND TRIM(city) <> ''
 ON CONFLICT DO NOTHING;
-
--- Seed distinct existing city + area pairs from customers
-INSERT INTO public.app_locations (city, area)
-SELECT DISTINCT TRIM(city), TRIM(area)
-FROM public.customers
-WHERE city IS NOT NULL AND TRIM(city) <> '' AND area IS NOT NULL AND TRIM(area) <> ''
-ON CONFLICT DO NOTHING;

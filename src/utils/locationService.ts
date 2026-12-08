@@ -178,8 +178,6 @@ export async function renameAreaInDb(
     await addAreaInDb(cleanCity, cleanNew);
   }
 
-  await supabase.from('customers').update({ area: cleanNew }).eq('city', cleanCity).eq('area', cleanOld);
-
   return { ok: true };
 }
 
@@ -195,8 +193,6 @@ export async function deleteAreaInDb(city: string, area: string): Promise<{ ok: 
     .eq('area', cleanArea);
 
   if (error) return { ok: false, error: error.message };
-
-  await supabase.from('customers').update({ area: '' }).eq('city', cleanCity).eq('area', cleanArea);
 
   return { ok: true };
 }
