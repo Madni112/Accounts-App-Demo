@@ -225,6 +225,8 @@ function AddVoucher({ voucherTypePreset }: AddVoucherProps) {
           vchRes.data.forEach((v: any) => {
             // Exclude current voucher when in edit mode so Previous Balance reflects prior state
             if (queryId && String(v.id) === String(queryId)) return;
+            // Exclude OB- opening balance vouchers because opening_balance is already added from COA / Party master
+            if (String(v.voucher_no || '').toUpperCase().startsWith('OB-')) return;
 
             if (v.items && Array.isArray(v.items) && v.items.length > 0) {
               v.items.forEach((it: any) => {
