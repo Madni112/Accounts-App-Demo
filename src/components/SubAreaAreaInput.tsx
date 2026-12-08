@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { MdClose, MdKeyboardArrowDown, MdAdd, MdLocationOn, MdLockOutline } from 'react-icons/md';
+import { MdClose, MdKeyboardArrowDown, MdAdd, MdLocationOn, MdLockOutline, MdEdit, MdCheck, MdDeleteOutline } from 'react-icons/md';
 
 interface SubAreaAreaInputProps {
   label?: string;
@@ -9,6 +9,10 @@ interface SubAreaAreaInputProps {
   onAreaChange: (val: string) => void;
   onSubAreaAdd?: (val: string) => void;
   onAreaAdd?: (val: string, currentCity: string) => void;
+  onSubAreaEdit?: (oldVal: string, newVal: string) => void;
+  onSubAreaDelete?: (val: string) => void;
+  onAreaEdit?: (oldVal: string, newVal: string, currentCity: string) => void;
+  onAreaDelete?: (val: string, currentCity: string) => void;
   subAreaOptions: string[]; // List of Cities
   areaOptions: string[];    // List of Areas for selected City
   helperText?: string;
@@ -117,6 +121,10 @@ export const SubAreaAreaInput: React.FC<SubAreaAreaInputProps> = ({
   onAreaChange,
   onSubAreaAdd,
   onAreaAdd,
+  onSubAreaEdit,
+  onSubAreaDelete,
+  onAreaEdit,
+  onAreaDelete,
   subAreaOptions,
   areaOptions,
   helperText = 'City is required. Area is optional.',
@@ -130,11 +138,15 @@ export const SubAreaAreaInput: React.FC<SubAreaAreaInputProps> = ({
   const [isCityOpen, setIsCityOpen] = useState(false);
   const [cityQuery, setCityQuery] = useState('');
   const [cityHighlightIdx, setCityHighlightIdx] = useState(0);
+  const [editingCity, setEditingCity] = useState<string | null>(null);
+  const [editingCityText, setEditingCityText] = useState('');
 
   // Area Section State
   const [isAreaOpen, setIsAreaOpen] = useState(false);
   const [areaQuery, setAreaQuery] = useState('');
   const [areaHighlightIdx, setAreaHighlightIdx] = useState(0);
+  const [editingArea, setEditingArea] = useState<string | null>(null);
+  const [editingAreaText, setEditingAreaText] = useState('');
 
   const containerRef = useRef<HTMLDivElement>(null);
   const cityInputRef = useRef<HTMLInputElement>(null);
@@ -345,7 +357,9 @@ export const SubAreaAreaInput: React.FC<SubAreaAreaInputProps> = ({
             placeholder="City *"
             value={isCityOpen ? cityQuery : subAreaValue}
             onChange={(e) => {
-              setCityQuery(e.target.value);
+              const val = e.target.value;
+              setCityQuery(val);
+              onSubAreaChange(val);
               if (!isCityOpen) setIsCityOpen(true);
             }}
             onFocus={() => {
@@ -404,13 +418,70 @@ export const SubAreaAreaInput: React.FC<SubAreaAreaInputProps> = ({
                 {filteredCities.map((item, idx) => {
                   const isSelected = subAreaValue.toLowerCase() === item.toLowerCase();
                   const isHighlighted = idx === cityHighlightIdx;
+                  const isEditingThis = editingCity === item;
+
+                  if (isEditingThis) {
+                    const saveCityEdit = () => {
+                      const clean = editingCityText.trim();
+                      if (clean && clean !== item && onSubAreaEdit) {
+                        onSubAreaEdit(item, clean);
+                        if (isSelected) {
+                          onSubAreaChange(clean);
+                          setCityQuery(clean);
+                        }
+                      }
+                      setEditingCity(null);
+                      setEditingCityText('');
+                    };
+                    return (
+                      <li
+                        key={idx}
+                        onClick={(e) => e.stopPropagation()}
+                        className="px-2 py-1 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 flex items-center gap-1.5"
+                      >
+                        <input
+                          type="text"
+                          autoFocus
+                          value={editingCityText}
+                          onChange={(e) => setEditingCityText(e.target.value)}
+                          onKeyDown={(e) => {
+                            e.stopPropagation();
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              saveCityEdit();
+                            } else if (e.key === 'Escape') {
+                              e.preventDefault();
+                              setEditingCity(null);
+                            }
+                          }}
+                          className="flex-1 min-w-0 px-2 py-1 rounded border border-primary bg-white dark:bg-boxdark text-slate-900 dark:text-white text-xs outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={saveCityEdit}
+                          title="Save"
+                          className="p-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+                        >
+                          <MdCheck size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingCity(null)}
+                          title="Cancel"
+                          className="p-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:bg-slate-300 cursor-pointer"
+                        >
+                          <MdClose size={12} />
+                        </button>
+                      </li>
+                    );
+                  }
 
                   return (
                     <li
                       key={idx}
                       onClick={() => handleSelectCity(item)}
                       onMouseEnter={() => setCityHighlightIdx(idx)}
-                      className={`px-2.5 py-1.5 text-xs rounded-lg cursor-pointer transition flex items-center justify-between ${
+                      className={`group px-2.5 py-1.5 text-xs rounded-lg cursor-pointer transition flex items-center justify-between gap-2 ${
                         isHighlighted
                           ? 'bg-primary/10 text-primary font-bold'
                           : isSelected
@@ -418,12 +489,45 @@ export const SubAreaAreaInput: React.FC<SubAreaAreaInputProps> = ({
                           : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
                       }`}
                     >
-                      <span className="truncate">{item}</span>
-                      {isSelected && (
-                        <span className="text-[9px] font-bold uppercase px-1 py-0.5 rounded bg-primary/20 text-primary">
-                          Selected
-                        </span>
-                      )}
+                      <span className="truncate flex-1">{item}</span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        {isSelected && (
+                          <span className="text-[9px] font-bold uppercase px-1 py-0.5 rounded bg-primary/20 text-primary">
+                            Selected
+                          </span>
+                        )}
+                        {onSubAreaEdit && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingCity(item);
+                              setEditingCityText(item);
+                            }}
+                            title={`Edit ${item}`}
+                            className="p-1 rounded hover:bg-amber-100 dark:hover:bg-amber-900/40 text-slate-400 hover:text-amber-600 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                          >
+                            <MdEdit size={12} />
+                          </button>
+                        )}
+                        {onSubAreaDelete && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSubAreaDelete(item);
+                              if (isSelected) {
+                                onSubAreaChange('');
+                                setCityQuery('');
+                              }
+                            }}
+                            title={`Delete ${item}`}
+                            className="p-1 rounded hover:bg-rose-100 dark:hover:bg-rose-900/40 text-slate-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                          >
+                            <MdDeleteOutline size={12} />
+                          </button>
+                        )}
+                      </div>
                     </li>
                   );
                 })}
@@ -475,7 +579,9 @@ export const SubAreaAreaInput: React.FC<SubAreaAreaInputProps> = ({
             value={isAreaOpen ? areaQuery : areaValue}
             onChange={(e) => {
               if (isAreaLocked) return;
-              setAreaQuery(e.target.value);
+              const val = e.target.value;
+              setAreaQuery(val);
+              onAreaChange(val);
               if (!isAreaOpen) setIsAreaOpen(true);
             }}
             onFocus={() => {
@@ -544,13 +650,70 @@ export const SubAreaAreaInput: React.FC<SubAreaAreaInputProps> = ({
                 {filteredAreas.map((item, idx) => {
                   const isSelected = areaValue.toLowerCase() === item.toLowerCase();
                   const isHighlighted = idx === areaHighlightIdx;
+                  const isEditingThis = editingArea === item;
+
+                  if (isEditingThis) {
+                    const saveAreaEdit = () => {
+                      const clean = editingAreaText.trim();
+                      if (clean && clean !== item && onAreaEdit) {
+                        onAreaEdit(item, clean, subAreaValue);
+                        if (isSelected) {
+                          onAreaChange(clean);
+                          setAreaQuery(clean);
+                        }
+                      }
+                      setEditingArea(null);
+                      setEditingAreaText('');
+                    };
+                    return (
+                      <li
+                        key={idx}
+                        onClick={(e) => e.stopPropagation()}
+                        className="px-2 py-1 text-xs rounded-lg bg-slate-50 dark:bg-slate-800 flex items-center gap-1.5"
+                      >
+                        <input
+                          type="text"
+                          autoFocus
+                          value={editingAreaText}
+                          onChange={(e) => setEditingAreaText(e.target.value)}
+                          onKeyDown={(e) => {
+                            e.stopPropagation();
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              saveAreaEdit();
+                            } else if (e.key === 'Escape') {
+                              e.preventDefault();
+                              setEditingArea(null);
+                            }
+                          }}
+                          className="flex-1 min-w-0 px-2 py-1 rounded border border-primary bg-white dark:bg-boxdark text-slate-900 dark:text-white text-xs outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={saveAreaEdit}
+                          title="Save"
+                          className="p-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+                        >
+                          <MdCheck size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingArea(null)}
+                          title="Cancel"
+                          className="p-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:bg-slate-300 cursor-pointer"
+                        >
+                          <MdClose size={12} />
+                        </button>
+                      </li>
+                    );
+                  }
 
                   return (
                     <li
                       key={idx}
                       onClick={() => handleSelectArea(item)}
                       onMouseEnter={() => setAreaHighlightIdx(idx)}
-                      className={`px-2.5 py-1.5 text-xs rounded-lg cursor-pointer transition flex items-center justify-between ${
+                      className={`group px-2.5 py-1.5 text-xs rounded-lg cursor-pointer transition flex items-center justify-between gap-2 ${
                         isHighlighted
                           ? 'bg-primary/10 text-primary font-bold'
                           : isSelected
@@ -558,12 +721,45 @@ export const SubAreaAreaInput: React.FC<SubAreaAreaInputProps> = ({
                           : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
                       }`}
                     >
-                      <span className="truncate">{item}</span>
-                      {isSelected && (
-                        <span className="text-[9px] font-bold uppercase px-1 py-0.5 rounded bg-primary/20 text-primary">
-                          Selected
-                        </span>
-                      )}
+                      <span className="truncate flex-1">{item}</span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        {isSelected && (
+                          <span className="text-[9px] font-bold uppercase px-1 py-0.5 rounded bg-primary/20 text-primary">
+                            Selected
+                          </span>
+                        )}
+                        {onAreaEdit && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingArea(item);
+                              setEditingAreaText(item);
+                            }}
+                            title={`Edit ${item}`}
+                            className="p-1 rounded hover:bg-amber-100 dark:hover:bg-amber-900/40 text-slate-400 hover:text-amber-600 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                          >
+                            <MdEdit size={12} />
+                          </button>
+                        )}
+                        {onAreaDelete && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onAreaDelete(item, subAreaValue);
+                              if (isSelected) {
+                                onAreaChange('');
+                                setAreaQuery('');
+                              }
+                            }}
+                            title={`Delete ${item}`}
+                            className="p-1 rounded hover:bg-rose-100 dark:hover:bg-rose-900/40 text-slate-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                          >
+                            <MdDeleteOutline size={12} />
+                          </button>
+                        )}
+                      </div>
                     </li>
                   );
                 })}
