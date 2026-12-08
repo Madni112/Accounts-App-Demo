@@ -18,26 +18,16 @@ CREATE POLICY "Allow all access to app_locations"
   USING (true)
   WITH CHECK (true);
 
--- Seed distinct existing cities from customers & vendors
+-- Seed distinct existing cities from customers
 INSERT INTO public.app_locations (city, area)
 SELECT DISTINCT TRIM(city), NULL::TEXT
-FROM (
-  SELECT city FROM public.customers WHERE city IS NOT NULL AND TRIM(city) <> ''
-  UNION
-  SELECT city FROM public.vendors WHERE city IS NOT NULL AND TRIM(city) <> ''
-) c
+FROM public.customers
+WHERE city IS NOT NULL AND TRIM(city) <> ''
 ON CONFLICT DO NOTHING;
 
--- Seed distinct existing city + area pairs from customers & vendors
+-- Seed distinct existing city + area pairs from customers
 INSERT INTO public.app_locations (city, area)
 SELECT DISTINCT TRIM(city), TRIM(area)
-FROM (
-  SELECT city, area
-  FROM public.customers
-  WHERE city IS NOT NULL AND TRIM(city) <> '' AND area IS NOT NULL AND TRIM(area) <> ''
-  UNION
-  SELECT city, area
-  FROM public.vendors
-  WHERE city IS NOT NULL AND TRIM(city) <> '' AND area IS NOT NULL AND TRIM(area) <> ''
-) a
+FROM public.customers
+WHERE city IS NOT NULL AND TRIM(city) <> '' AND area IS NOT NULL AND TRIM(area) <> ''
 ON CONFLICT DO NOTHING;

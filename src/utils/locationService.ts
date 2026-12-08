@@ -113,11 +113,8 @@ export async function renameCityInDb(oldCity: string, newCity: string): Promise<
 
   if (locErr) return { ok: false, error: locErr.message };
 
-  // Also sync existing customer & vendor records in DB
-  await Promise.all([
-    supabase.from('customers').update({ city: cleanNew }).eq('city', cleanOld),
-    supabase.from('vendors').update({ city: cleanNew }).eq('city', cleanOld),
-  ]);
+  // Also sync existing customer records in DB
+  await supabase.from('customers').update({ city: cleanNew }).eq('city', cleanOld);
 
   return { ok: true };
 }
@@ -129,11 +126,8 @@ export async function deleteCityInDb(city: string): Promise<{ ok: boolean; error
   const { error } = await supabase.from('app_locations').delete().eq('city', clean);
   if (error) return { ok: false, error: error.message };
 
-  // Clear from existing customer & vendor records so it doesn't stay orphaned
-  await Promise.all([
-    supabase.from('customers').update({ city: '' }).eq('city', clean),
-    supabase.from('vendors').update({ city: '' }).eq('city', clean),
-  ]);
+  // Clear from existing customer records so it doesn't stay orphaned
+  await supabase.from('customers').update({ city: '' }).eq('city', clean);
 
   return { ok: true };
 }
@@ -184,10 +178,7 @@ export async function renameAreaInDb(
     await addAreaInDb(cleanCity, cleanNew);
   }
 
-  await Promise.all([
-    supabase.from('customers').update({ area: cleanNew }).eq('city', cleanCity).eq('area', cleanOld),
-    supabase.from('vendors').update({ area: cleanNew }).eq('city', cleanCity).eq('area', cleanOld),
-  ]);
+  await supabase.from('customers').update({ area: cleanNew }).eq('city', cleanCity).eq('area', cleanOld);
 
   return { ok: true };
 }
@@ -205,10 +196,7 @@ export async function deleteAreaInDb(city: string, area: string): Promise<{ ok: 
 
   if (error) return { ok: false, error: error.message };
 
-  await Promise.all([
-    supabase.from('customers').update({ area: '' }).eq('city', cleanCity).eq('area', cleanArea),
-    supabase.from('vendors').update({ area: '' }).eq('city', cleanCity).eq('area', cleanArea),
-  ]);
+  await supabase.from('customers').update({ area: '' }).eq('city', cleanCity).eq('area', cleanArea);
 
   return { ok: true };
 }
