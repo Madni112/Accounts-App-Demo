@@ -27,12 +27,13 @@ import {
   MdArrowUpward,
   MdArrowDownward,
   MdSwapVert,
-  MdClear
+  MdClear,
+  MdEventAvailable
 } from 'react-icons/md';
 import * as XLSX from 'xlsx';
 import { printSingleVoucher } from '../../utils/voucherPrint';
 
-type TabKey = 'customer-ledger' | 'vendor-ledger' | 'combined-ledger' | 'profit-loss' | 'expense-report' | 'daily-book';
+type TabKey = 'customer-ledger' | 'vendor-ledger' | 'combined-ledger' | 'profit-loss' | 'expense-report' | 'daily-book' | 'period-closing';
 
 interface TabConfig {
   key: TabKey;
@@ -47,7 +48,8 @@ const TABS: TabConfig[] = [
   { key: 'combined-ledger', label: 'All Parties', icon: MdCompareArrows, description: 'Combined market balances & net receivables / payables' },
   { key: 'profit-loss', label: 'Profit & Loss', icon: MdTrendingUp, description: 'Gross revenue, COGS, operational expenses & net profit' },
   { key: 'expense-report', label: 'Expense Report', icon: MdReceiptLong, description: 'Itemized operational expenses categorized by Chart of Accounts' },
-  { key: 'daily-book', label: 'DailyBook', icon: MdMenuBook, description: 'Roznamcha: chronological cash drawer & bank daily inflow/outflow' }
+  { key: 'daily-book', label: 'DailyBook', icon: MdMenuBook, description: 'Roznamcha: chronological cash drawer & bank daily inflow/outflow' },
+  { key: 'period-closing', label: 'Period Closing', icon: MdEventAvailable, description: 'Stock-adjusted Trading & Profit/Loss closing for any date range' }
 ];
 
 const FINANCIAL_YEARS = [
@@ -62,7 +64,8 @@ const REPORT_TITLES: Record<TabKey, string> = {
   'combined-ledger': 'All Parties Statement',
   'profit-loss': 'Profit & Loss Statement',
   'expense-report': 'Operational Expense Report',
-  'daily-book': 'Daily Cash & Bank Daybook (Roznamcha)'
+  'daily-book': 'Daily Cash & Bank Daybook (Roznamcha)',
+  'period-closing': 'Period Closing & Stock-Adjusted P&L'
 };
 
 const formatPrintDate = (dStr: string) => {
@@ -124,6 +127,9 @@ export const ReportDashboard: React.FC = () => {
   const [pnlIncludeOB, setPnlIncludeOB] = useState<boolean>(false);
   const [expenseRows, setExpenseRows] = useState<any[]>([]);
   const [dailyBookRows, setDailyBookRows] = useState<any[]>([]);
+  const [openingStockInput, setOpeningStockInput] = useState<string>('0');
+  const [closingStockInput, setClosingStockInput] = useState<string>('0');
+  const [closingData, setClosingData] = useState<any>(null);
 
   // Summary KPIs for active report
   const [summary, setSummary] = useState<{
@@ -1746,6 +1752,111 @@ export const ReportDashboard: React.FC = () => {
         });
       }
 
+      // ── TAB 7: PERIOD CLOSING (STOCK-ADJUSTED P&L) ──
+      else if (targetTab === 'period-closing') {
+        const [invRes, retRes, purRes, vchRes] = await Promise.all([
+          supabase.from('sales_invoices').select('*'),
+          supabase.from('sales_returns').select('*'),
+          supabase.from('supplier_purchases').select('*'),
+          supabase.from('financial_vouchers').select('*')
+        ]);
+
+        const filterDate = (list: any[], dateField: string) => {
+          return (list || []).filter(item => {
+            const d = item[dateField] || item.created_at;
+            const t = d ? new Date(String(d).split('T')[0] + 'T12:00:00').getTime() : 0;
+            return t >= startMs && t <= endMs;
+          });
+        };
+
+        const periodInvoices = filterDate(invRes.data || [], 'sale_date');
+        const periodReturns = filterDate(retRes.data || [], 'return_date');
+        const periodPurchases = filterDate(purRes.data || [], 'purchase_date');
+        const periodVouchers = filterDate(vchRes.data || [], 'voucher_date');
+
+        const invoiceSales = periodInvoices.reduce((s, i) => s + Number(i.total_amount || 0), 0);
+        const voucherSales = periodVouchers
+          .filter(v => {
+            const vNo = String(v.voucher_no || '').toUpperCase();
+            const type = String(v.voucher_type || '').toLowerCase();
+            const preset = String(v.metadata?.preset || '').toUpperCase();
+            return (vNo.startsWith('SAV-') || preset === 'SAV' || (type.includes('sale') && !type.includes('return'))) && !vNo.startsWith('OB-');
+          })
+          .reduce((s, v) => s + Number(v.total_amount || v.debit || 0), 0);
+        const periodSales = invoiceSales + voucherSales;
+
+        const invoiceReturns = periodReturns.reduce((s, r) => s + Number(r.total_amount || 0), 0);
+        const voucherReturns = periodVouchers
+          .filter(v => {
+            const vNo = String(v.voucher_no || '').toUpperCase();
+            const type = String(v.voucher_type || '').toLowerCase();
+            const preset = String(v.metadata?.preset || '').toUpperCase();
+            return (vNo.startsWith('SRV-') || preset === 'SRV' || type.includes('sale return')) && !vNo.startsWith('OB-');
+          })
+          .reduce((s, v) => s + Number(v.total_amount || v.credit || 0), 0);
+        const periodSalesReturns = invoiceReturns + voucherReturns;
+        const periodNetSales = Math.max(0, periodSales - periodSalesReturns);
+
+        const invoicePurchases = periodPurchases.reduce((s, p) => s + Number(p.total_amount || 0), 0);
+        const voucherPurchases = periodVouchers
+          .filter(v => {
+            const vNo = String(v.voucher_no || '').toUpperCase();
+            const type = String(v.voucher_type || '').toLowerCase();
+            const preset = String(v.metadata?.preset || '').toUpperCase();
+            return (vNo.startsWith('PAV-') || vNo.startsWith('PUR-') || preset === 'PAV' || (type.includes('purchase') && !type.includes('return'))) && !vNo.startsWith('OB-');
+          })
+          .reduce((s, v) => s + Number(v.total_amount || v.credit || v.debit || 0), 0);
+        const periodPurchasesTotal = invoicePurchases + voucherPurchases;
+
+        const voucherPurchaseReturns = periodVouchers
+          .filter(v => {
+            const vNo = String(v.voucher_no || '').toUpperCase();
+            const type = String(v.voucher_type || '').toLowerCase();
+            const preset = String(v.metadata?.preset || '').toUpperCase();
+            return (vNo.startsWith('PRV-') || preset === 'PRV' || type.includes('purchase return')) && !vNo.startsWith('OB-');
+          })
+          .reduce((s, v) => s + Number(v.total_amount || v.debit || 0), 0);
+        const periodNetPurchases = Math.max(0, periodPurchasesTotal - voucherPurchaseReturns);
+
+        const expenseMap: Record<string, number> = {};
+        let totalExpenses = 0;
+        periodVouchers
+          .filter(v => {
+            const vNo = String(v.voucher_no || '').toUpperCase();
+            const code = String(v.account_code || '');
+            const type = String(v.voucher_type || '').toLowerCase();
+            if (vNo.startsWith('OB-') || vNo.startsWith('SAV-') || vNo.startsWith('SRV-') || vNo.startsWith('PAV-') || vNo.startsWith('PRV-')) {
+              return false;
+            }
+            return vNo.startsWith('EXP-') || vNo.startsWith('CPV-') || vNo.startsWith('BPV-') || code.startsWith('5') || type.includes('expense');
+          })
+          .forEach(v => {
+            const amt = Number(v.total_amount || v.debit || 0);
+            const head = v.account_title || v.narration || 'General Expense';
+            expenseMap[head] = (expenseMap[head] || 0) + amt;
+            totalExpenses += amt;
+          });
+
+        setClosingData({
+          periodSales,
+          periodSalesReturns,
+          periodNetSales,
+          periodPurchases: periodPurchasesTotal,
+          voucherPurchaseReturns,
+          periodNetPurchases,
+          expenseMap,
+          totalExpenses,
+        });
+        setSummary({
+          opening: Math.max(0, Number(openingStockInput) || 0),
+          debit: periodNetSales,
+          returnAmt: periodSalesReturns,
+          credit: totalExpenses,
+          closing: Math.max(0, Number(closingStockInput) || 0),
+          count: periodInvoices.length + periodVouchers.length,
+        });
+      }
+
       setHasGenerated(true);
       toast.success('Report generated successfully!');
     } catch (err: any) {
@@ -1879,6 +1990,24 @@ export const ReportDashboard: React.FC = () => {
         'Cash / Bank Out (Cr)': r.cashOut,
         'Net Drawer Cash': r.netDrawerCash
       }));
+    } else if (activeTab === 'period-closing' && closingData) {
+      const openStk = Math.max(0, Number(openingStockInput) || 0);
+      const closeStk = Math.max(0, Number(closingStockInput) || 0);
+      const cogs = openStk + closingData.periodNetPurchases - closeStk;
+      const grossProfit = closingData.periodNetSales - cogs;
+      const netProfit = grossProfit - closingData.totalExpenses;
+      exportData = [
+        { 'Line Item': 'Gross Sales', 'Amount (PKR)': closingData.periodSales },
+        { 'Line Item': 'Less: Sales Returns', 'Amount (PKR)': -closingData.periodSalesReturns },
+        { 'Line Item': 'Net Sales', 'Amount (PKR)': closingData.periodNetSales },
+        { 'Line Item': 'Opening Stock', 'Amount (PKR)': openStk },
+        { 'Line Item': 'Add: Net Purchases', 'Amount (PKR)': closingData.periodNetPurchases },
+        { 'Line Item': 'Less: Closing Stock', 'Amount (PKR)': -closeStk },
+        { 'Line Item': 'Cost of Goods Sold (COGS)', 'Amount (PKR)': -cogs },
+        { 'Line Item': 'Gross Profit', 'Amount (PKR)': grossProfit },
+        { 'Line Item': 'Less: Total Expenses', 'Amount (PKR)': -closingData.totalExpenses },
+        { 'Line Item': 'Net Profit / (Loss)', 'Amount (PKR)': netProfit },
+      ];
     }
 
     const ws = XLSX.utils.json_to_sheet(exportData);
@@ -2527,6 +2656,39 @@ export const ReportDashboard: React.FC = () => {
             </div>
           )}
 
+          {activeTab === 'period-closing' && (
+            <>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-200 mb-1.5 uppercase tracking-wider">
+                  Opening Stock (PKR)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={openingStockInput}
+                  onChange={(e) => setOpeningStockInput(e.target.value)}
+                  placeholder="0"
+                  className="w-full h-[38px] rounded-xl border border-stroke dark:border-strokedark bg-slate-50/50 dark:bg-boxdark text-slate-900 dark:text-white px-3 py-2 text-xs font-semibold font-mono outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1.5 uppercase tracking-wider">
+                  Closing Stock (Available) *
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={closingStockInput}
+                  onChange={(e) => setClosingStockInput(e.target.value)}
+                  placeholder="Enter available stock value"
+                  className="w-full h-[38px] rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/20 text-slate-900 dark:text-white px-3 py-2 text-xs font-bold font-mono outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                />
+              </div>
+            </>
+          )}
+
           {/* 2. Searchable Multi-Select City (Available on Ledgers) */}
           {(activeTab === 'customer-ledger' || activeTab === 'vendor-ledger' || activeTab === 'combined-ledger') && (
             <div>
@@ -2768,7 +2930,7 @@ export const ReportDashboard: React.FC = () => {
         <div className="space-y-5 animate-in fade-in duration-200 print:space-y-0 print:animate-none">
           {/* KPI Summary Cards */}
           <div className={`grid gap-3.5 print:hidden ${
-            activeTab === 'daily-book'
+            activeTab === 'daily-book' || activeTab === 'period-closing'
               ? 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-4'
               : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
           }`}>
@@ -2959,6 +3121,68 @@ export const ReportDashboard: React.FC = () => {
                 </div>
               </>
             )}
+            {activeTab === 'period-closing' && closingData && (() => {
+              const openStk = Math.max(0, Number(openingStockInput) || 0);
+              const closeStk = Math.max(0, Number(closingStockInput) || 0);
+              const cogs = openStk + closingData.periodNetPurchases - closeStk;
+              const grossProfit = closingData.periodNetSales - cogs;
+              const netProfit = grossProfit - closingData.totalExpenses;
+              const margin = closingData.periodNetSales > 0 ? (netProfit / closingData.periodNetSales) * 100 : 0;
+              return (
+                <>
+                  <div className="p-4 bg-white dark:bg-boxdark rounded-2xl border border-stroke dark:border-strokedark shadow-2xs">
+                    <span className="text-[11px] font-bold text-teal-600 uppercase">Net Sales</span>
+                    <div className="text-base font-black text-teal-600 font-mono mt-1">
+                      Rs. {Number(closingData.periodNetSales).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white dark:bg-boxdark rounded-2xl border border-stroke dark:border-strokedark shadow-2xs">
+                    <span className="text-[11px] font-bold text-indigo-600 uppercase">Net Purchases</span>
+                    <div className="text-base font-black text-indigo-600 font-mono mt-1">
+                      Rs. {Number(closingData.periodNetPurchases).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white dark:bg-boxdark rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 shadow-2xs">
+                    <span className="text-[11px] font-bold text-emerald-600 uppercase">Closing Stock</span>
+                    <div className="text-base font-black text-emerald-600 font-mono mt-1">
+                      Rs. {Number(closeStk).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white dark:bg-boxdark rounded-2xl border border-stroke dark:border-strokedark shadow-2xs">
+                    <span className="text-[11px] font-bold text-amber-600 uppercase">COGS (Cost of Goods)</span>
+                    <div className="text-base font-black text-amber-600 font-mono mt-1">
+                      Rs. {Number(cogs).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white dark:bg-boxdark rounded-2xl border border-stroke dark:border-strokedark shadow-2xs">
+                    <span className="text-[11px] font-bold text-blue-600 uppercase">Gross Profit</span>
+                    <div className={`text-base font-black font-mono mt-1 ${grossProfit >= 0 ? 'text-blue-600' : 'text-rose-600'}`}>
+                      Rs. {Number(grossProfit).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white dark:bg-boxdark rounded-2xl border border-stroke dark:border-strokedark shadow-2xs">
+                    <span className="text-[11px] font-bold text-rose-600 uppercase">Total Expenses</span>
+                    <div className="text-base font-black text-rose-600 font-mono mt-1">
+                      Rs. {Number(closingData.totalExpenses).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                  <div className={`p-4 rounded-2xl border shadow-2xs ${netProfit >= 0 ? 'border-emerald-300 bg-emerald-50/60 dark:bg-emerald-950/20 dark:border-emerald-800' : 'border-rose-300 bg-rose-50/60 dark:bg-rose-950/20 dark:border-rose-800'}`}>
+                    <span className={`text-[11px] font-bold uppercase ${netProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
+                      {netProfit >= 0 ? 'Net Profit' : 'Net Loss'}
+                    </span>
+                    <div className={`text-base font-black font-mono mt-1 ${netProfit >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
+                      Rs. {Number(Math.abs(netProfit)).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white dark:bg-boxdark rounded-2xl border border-stroke dark:border-strokedark shadow-2xs">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase">Profit Margin</span>
+                    <div className={`text-base font-black font-mono mt-1 ${margin >= 0 ? 'text-slate-800 dark:text-white' : 'text-rose-600'}`}>
+                      {margin.toFixed(2)}%
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
             {activeTab === 'profit-loss' && pnlData && (
               <>
                 {pnlBasis === 'cash' ? (
@@ -4105,6 +4329,75 @@ export const ReportDashboard: React.FC = () => {
               </div>
             </div>
           )}
+
+          {/* ── TABLE: PERIOD CLOSING (STOCK-ADJUSTED P&L) ── */}
+          {activeTab === 'period-closing' && closingData && (() => {
+            const openStk = Math.max(0, Number(openingStockInput) || 0);
+            const closeStk = Math.max(0, Number(closingStockInput) || 0);
+            const cogs = openStk + closingData.periodNetPurchases - closeStk;
+            const grossProfit = closingData.periodNetSales - cogs;
+            const netProfit = grossProfit - closingData.totalExpenses;
+            return (
+              <div className="bg-white dark:bg-boxdark rounded-2xl border border-stroke dark:border-strokedark shadow-2xs overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-stroke dark:border-strokedark bg-slate-50/70 dark:bg-slate-800/60 flex items-center justify-between">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white">
+                    Trading &amp; Profit / Loss Closing Statement
+                  </h3>
+                  <span className="text-[11px] font-mono text-slate-500">
+                    {formatPrintDate(fromDate)} – {formatPrintDate(toDate)}
+                  </span>
+                </div>
+                <table className="w-full text-left border-collapse text-xs">
+                  <tbody className="divide-y divide-stroke dark:divide-strokedark">
+                    <tr>
+                      <td className="py-2.5 px-5 font-semibold text-slate-700 dark:text-slate-200">Gross Sales (Invoices &amp; SAV)</td>
+                      <td className="py-2.5 px-5 text-right font-mono font-bold text-slate-900 dark:text-white">Rs. {Number(closingData.periodSales).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-5 text-slate-500 pl-8">Less: Sales Returns (SRV)</td>
+                      <td className="py-2.5 px-5 text-right font-mono text-rose-600">- Rs. {Number(closingData.periodSalesReturns).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr className="bg-slate-50/60 dark:bg-slate-800/30 font-bold">
+                      <td className="py-2.5 px-5 text-slate-900 dark:text-white">Net Sales Turnover</td>
+                      <td className="py-2.5 px-5 text-right font-mono text-teal-600">Rs. {Number(closingData.periodNetSales).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-5 text-slate-600 dark:text-slate-300 pl-8">Opening Stock</td>
+                      <td className="py-2.5 px-5 text-right font-mono text-slate-800 dark:text-slate-200">Rs. {Number(openStk).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-5 text-slate-600 dark:text-slate-300 pl-8">Add: Net Purchases (PAV &amp; Bills − Returns)</td>
+                      <td className="py-2.5 px-5 text-right font-mono text-slate-800 dark:text-slate-200">Rs. {Number(closingData.periodNetPurchases).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-5 text-emerald-600 font-semibold pl-8">Less: Closing Stock (Available Stock)</td>
+                      <td className="py-2.5 px-5 text-right font-mono font-bold text-emerald-600">- Rs. {Number(closeStk).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr className="bg-amber-50/40 dark:bg-amber-950/10 font-bold">
+                      <td className="py-2.5 px-5 text-amber-700 dark:text-amber-400">Cost of Goods Sold (COGS)</td>
+                      <td className="py-2.5 px-5 text-right font-mono text-amber-700 dark:text-amber-400">- Rs. {Number(cogs).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr className="bg-blue-50/50 dark:bg-blue-950/20 font-black">
+                      <td className="py-3 px-5 text-blue-700 dark:text-blue-400">Gross Trading Profit</td>
+                      <td className="py-3 px-5 text-right font-mono text-blue-700 dark:text-blue-400">Rs. {Number(grossProfit).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-5 text-rose-600 pl-8">Less: Total Operating Expenses</td>
+                      <td className="py-2.5 px-5 text-right font-mono font-bold text-rose-600">- Rs. {Number(closingData.totalExpenses).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr className={`${netProfit >= 0 ? 'bg-emerald-50/70 dark:bg-emerald-950/30' : 'bg-rose-50/70 dark:bg-rose-950/30'} border-t-2 border-slate-900 dark:border-slate-300`}>
+                      <td className={`py-3.5 px-5 font-black uppercase tracking-wider ${netProfit >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
+                        {netProfit >= 0 ? 'Net Profit for Period' : 'Net Loss for Period'}
+                      </td>
+                      <td className={`py-3.5 px-5 text-right font-mono font-black text-sm ${netProfit >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
+                        Rs. {Number(netProfit).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            );
+          })()}
 
           {/* ── TABLE: DAILYBOOK (ROZNAMCHA) ── */}
           {activeTab === 'daily-book' && (
