@@ -24,8 +24,6 @@ SELECT DISTINCT TRIM(city), NULL::TEXT
 FROM (
   SELECT city FROM public.customers WHERE city IS NOT NULL AND TRIM(city) <> ''
   UNION
-  SELECT sub_area AS city FROM public.customers WHERE sub_area IS NOT NULL AND TRIM(sub_area) <> ''
-  UNION
   SELECT city FROM public.vendors WHERE city IS NOT NULL AND TRIM(city) <> ''
 ) c
 ON CONFLICT DO NOTHING;
@@ -34,13 +32,12 @@ ON CONFLICT DO NOTHING;
 INSERT INTO public.app_locations (city, area)
 SELECT DISTINCT TRIM(city), TRIM(area)
 FROM (
-  SELECT COALESCE(NULLIF(TRIM(city), ''), TRIM(sub_area)) AS city, area
+  SELECT city, area
   FROM public.customers
-  WHERE area IS NOT NULL AND TRIM(area) <> ''
+  WHERE city IS NOT NULL AND TRIM(city) <> '' AND area IS NOT NULL AND TRIM(area) <> ''
   UNION
   SELECT city, area
   FROM public.vendors
   WHERE city IS NOT NULL AND TRIM(city) <> '' AND area IS NOT NULL AND TRIM(area) <> ''
 ) a
-WHERE city IS NOT NULL AND TRIM(city) <> ''
 ON CONFLICT DO NOTHING;

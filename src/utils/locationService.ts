@@ -116,7 +116,6 @@ export async function renameCityInDb(oldCity: string, newCity: string): Promise<
   // Also sync existing customer & vendor records in DB
   await Promise.all([
     supabase.from('customers').update({ city: cleanNew }).eq('city', cleanOld),
-    supabase.from('customers').update({ sub_area: cleanNew }).eq('sub_area', cleanOld),
     supabase.from('vendors').update({ city: cleanNew }).eq('city', cleanOld),
   ]);
 
@@ -133,7 +132,6 @@ export async function deleteCityInDb(city: string): Promise<{ ok: boolean; error
   // Clear from existing customer & vendor records so it doesn't stay orphaned
   await Promise.all([
     supabase.from('customers').update({ city: '' }).eq('city', clean),
-    supabase.from('customers').update({ sub_area: '' }).eq('sub_area', clean),
     supabase.from('vendors').update({ city: '' }).eq('city', clean),
   ]);
 
@@ -188,7 +186,6 @@ export async function renameAreaInDb(
 
   await Promise.all([
     supabase.from('customers').update({ area: cleanNew }).eq('city', cleanCity).eq('area', cleanOld),
-    supabase.from('customers').update({ area: cleanNew }).eq('sub_area', cleanCity).eq('area', cleanOld),
     supabase.from('vendors').update({ area: cleanNew }).eq('city', cleanCity).eq('area', cleanOld),
   ]);
 
@@ -210,7 +207,6 @@ export async function deleteAreaInDb(city: string, area: string): Promise<{ ok: 
 
   await Promise.all([
     supabase.from('customers').update({ area: '' }).eq('city', cleanCity).eq('area', cleanArea),
-    supabase.from('customers').update({ area: '' }).eq('sub_area', cleanCity).eq('area', cleanArea),
     supabase.from('vendors').update({ area: '' }).eq('city', cleanCity).eq('area', cleanArea),
   ]);
 
