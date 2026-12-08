@@ -29,8 +29,21 @@ import {
   MdArrowForward
 } from 'react-icons/md';
 import { SearchableDropdown } from '../../../components/SearchableDropdown';
-import SubAreaAreaInput from '../../../components/SubAreaAreaInput';
+import SubAreaAreaInput, {
+  DEFAULT_SUB_AREAS,
+  DEFAULT_AREAS,
+  DEFAULT_SUBAREA_AREAS_MAP,
+} from '../../../components/SubAreaAreaInput';
 import SearchableAddableDropdown from '../../../components/SearchableAddableDropdown';
+import {
+  fetchLocationsFromDb,
+  addCityInDb,
+  renameCityInDb,
+  deleteCityInDb,
+  addAreaInDb,
+  renameAreaInDb,
+  deleteAreaInDb,
+} from '../../../utils/locationService';
 
 const TIER_OPTIONS = [
   'Retail / General',
@@ -166,137 +179,97 @@ const AddCustomer: React.FC = () => {
     });
     toast.success(`Added "${clean}" to Customer Tiers`);
   };
-  const [subAreaOptions, setSubAreaOptions] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('uj_custom_sub_areas');
-      const customList: string[] = saved ? JSON.parse(saved) : [];
-      return Array.from(new Set([...DEFAULT_SUB_AREAS, ...customList])).sort();
-    } catch {
-      return DEFAULT_SUB_AREAS;
-    }
-  });
+  const [subAreaOptions, setSubAreaOptions] = useState<string[]>(() => [...DEFAULT_SUB_AREAS].sort());
+  const [subAreaToAreasMap, setSubAreaToAreasMap] = useState<Record<string, string[]>>(() => ({ ...DEFAULT_SUBAREA_AREAS_MAP }));
 
-  // Mapping of Sub Area -> List of Areas saved under it
-  const [subAreaToAreasMap, setSubAreaToAreasMap] = useState<Record<string, string[]>>(() => {
-    try {
-      const saved = localStorage.getItem('uj_subarea_areas_map');
-      const customMap = saved ? JSON.parse(saved) : {};
-      return { ...DEFAULT_SUBAREA_AREAS_MAP, ...customMap };
-    } catch {
-      return DEFAULT_SUBAREA_AREAS_MAP;
-    }
-  });
-
-  const handleAddCustomSubArea = (newVal: string) => {
+  const handleAddCustomSubArea = async (newVal: string) => {
     const clean = newVal.trim();
     if (!clean) return;
-    setSubAreaOptions((prev) => {
-      const updated = Array.from(new Set([clean, ...prev])).sort();
-      try {
-        const saved = localStorage.getItem('uj_custom_sub_areas');
-        const customList: string[] = saved ? JSON.parse(saved) : [];
-        if (!customList.includes(clean)) {
-          localStorage.setItem('uj_custom_sub_areas', JSON.stringify([...customList, clean]));
-        }
-      } catch (e) {
-        console.error('Failed to save custom sub area:', e);
-      }
-      return updated;
-    });
-    toast.success(`Added "${clean}" to Cities`);
+    setSubAreaOptions((prev) => Array.from(new Set([clean, ...prev])).sort());
+    const res = await addCityInDb(clean);
+    if (!res.ok) {
+      toast.error(`Failed to save city to database: ${res.error}`);
+      return;
+    }
+    toast.success(`Saved "${clean}" to Cities (Database)`);
   };
 
-  // Saves new area specifically UNDER the active Sub Area
-  const handleAddCustomArea = (newArea: string, currentSubArea: string) => {
+  const handleAddCustomArea = async (newArea: string, currentSubArea: string) => {
     const cleanArea = newArea.trim();
     const cleanSub = currentSubArea.trim();
-    if (!cleanArea) return;
+    if (!cleanArea || !cleanSub) return;
 
     setSubAreaToAreasMap((prev) => {
       const existing = prev[cleanSub] || DEFAULT_AREAS;
       const updatedList = Array.from(new Set([cleanArea, ...existing])).sort();
-      const nextMap = { ...prev, [cleanSub]: updatedList };
-
-      try {
-        localStorage.setItem('uj_subarea_areas_map', JSON.stringify(nextMap));
-      } catch (e) {
-        console.error('Failed to save subarea-areas map:', e);
-      }
-
-      return nextMap;
+      return { ...prev, [cleanSub]: updatedList };
     });
 
-    toast.success(`Saved Area "${cleanArea}" under "${cleanSub}"`);
+    const res = await addAreaInDb(cleanSub, cleanArea);
+    if (!res.ok) {
+      toast.error(`Failed to save area to database: ${res.error}`);
+      return;
+    }
+    toast.success(`Saved Area "${cleanArea}" under "${cleanSub}" (Database)`);
   };
 
-  const handleEditCustomSubArea = (oldVal: string, newVal: string) => {
+  const handleEditCustomSubArea = async (oldVal: string, newVal: string) => {
     const cleanNew = newVal.trim();
     if (!cleanNew || oldVal === cleanNew) return;
-    setSubAreaOptions((prev) => {
-      const updated = Array.from(new Set(prev.map(x => (x === oldVal ? cleanNew : x)))).sort();
-      try {
-        const saved = localStorage.getItem('uj_custom_sub_areas');
-        const customList: string[] = saved ? JSON.parse(saved) : [];
-        const nextCustom = Array.from(new Set([...customList.filter(x => x !== oldVal), cleanNew]));
-        localStorage.setItem('uj_custom_sub_areas', JSON.stringify(nextCustom));
-      } catch (e) {
-        console.error('Failed to edit custom sub area:', e);
-      }
-      return updated;
-    });
+    setSubAreaOptions((prev) => Array.from(new Set(prev.map(x => (x === oldVal ? cleanNew : x)))).sort());
     setSubAreaToAreasMap((prev) => {
       if (!prev[oldVal]) return prev;
       const nextMap = { ...prev, [cleanNew]: prev[oldVal] };
       delete nextMap[oldVal];
-      try {
-        localStorage.setItem('uj_subarea_areas_map', JSON.stringify(nextMap));
-      } catch { /* ignore */ }
       return nextMap;
     });
-    toast.success(`Updated "${oldVal}" to "${cleanNew}"`);
-  };
-
-  const handleDeleteCustomSubArea = (val: string) => {
-    setSubAreaOptions((prev) => prev.filter(x => x !== val));
-    try {
-      const saved = localStorage.getItem('uj_custom_sub_areas');
-      if (saved) {
-        const customList: string[] = JSON.parse(saved);
-        localStorage.setItem('uj_custom_sub_areas', JSON.stringify(customList.filter(x => x !== val)));
-      }
-    } catch (e) {
-      console.error('Failed to delete custom sub area:', e);
+    const res = await renameCityInDb(oldVal, cleanNew);
+    if (!res.ok) {
+      toast.error(`Failed to update city in database: ${res.error}`);
+      return;
     }
-    toast.success(`Removed "${val}" from Cities`);
+    toast.success(`Updated "${oldVal}" to "${cleanNew}" in Database`);
   };
 
-  const handleEditCustomArea = (oldArea: string, newArea: string, currentSubArea: string) => {
+  const handleDeleteCustomSubArea = async (val: string) => {
+    setSubAreaOptions((prev) => prev.filter(x => x !== val));
+    const res = await deleteCityInDb(val);
+    if (!res.ok) {
+      toast.error(`Failed to delete city from database: ${res.error}`);
+      return;
+    }
+    toast.success(`Removed "${val}" from Database`);
+  };
+
+  const handleEditCustomArea = async (oldArea: string, newArea: string, currentSubArea: string) => {
     const cleanNew = newArea.trim();
     const cleanSub = currentSubArea.trim();
     if (!cleanNew || oldArea === cleanNew) return;
     setSubAreaToAreasMap((prev) => {
       const existing = prev[cleanSub] || DEFAULT_AREAS;
       const updatedList = Array.from(new Set(existing.map(a => (a === oldArea ? cleanNew : a)))).sort();
-      const nextMap = { ...prev, [cleanSub]: updatedList };
-      try {
-        localStorage.setItem('uj_subarea_areas_map', JSON.stringify(nextMap));
-      } catch { /* ignore */ }
-      return nextMap;
+      return { ...prev, [cleanSub]: updatedList };
     });
-    toast.success(`Updated Area "${oldArea}" to "${cleanNew}"`);
+    const res = await renameAreaInDb(cleanSub, oldArea, cleanNew);
+    if (!res.ok) {
+      toast.error(`Failed to update area in database: ${res.error}`);
+      return;
+    }
+    toast.success(`Updated Area "${oldArea}" to "${cleanNew}" in Database`);
   };
 
-  const handleDeleteCustomArea = (areaToRemove: string, currentSubArea: string) => {
+  const handleDeleteCustomArea = async (areaToRemove: string, currentSubArea: string) => {
     const cleanSub = currentSubArea.trim();
     setSubAreaToAreasMap((prev) => {
       const existing = prev[cleanSub] || DEFAULT_AREAS;
-      const nextMap = { ...prev, [cleanSub]: existing.filter(a => a !== areaToRemove) };
-      try {
-        localStorage.setItem('uj_subarea_areas_map', JSON.stringify(nextMap));
-      } catch { /* ignore */ }
-      return nextMap;
+      return { ...prev, [cleanSub]: existing.filter(a => a !== areaToRemove) };
     });
-    toast.success(`Removed Area "${areaToRemove}"`);
+    const res = await deleteAreaInDb(cleanSub, areaToRemove);
+    if (!res.ok) {
+      toast.error(`Failed to delete area from database: ${res.error}`);
+      return;
+    }
+    toast.success(`Removed Area "${areaToRemove}" from Database`);
   };
   const { tenantId } = useAuth();
   const { isRTL, t } = useLanguage();
@@ -394,35 +367,41 @@ const AddCustomer: React.FC = () => {
           console.warn('Could not load tiers from customers:', e);
         }
 
-        // Also merge any existing areas and sub areas from customers table
-        try {
-          const { data: custAreaData } = await supabase.from('customers').select('city, address, sub_area, area').limit(500);
-          if (custAreaData && custAreaData.length > 0) {
-            const dbSubAreas = custAreaData
-              .map((c: any) => (c.city || c.sub_area || '').trim())
-              .filter((v: any) => typeof v === 'string' && v.length > 1);
-            if (dbSubAreas.length > 0) {
-              setSubAreaOptions((prev) => Array.from(new Set([...prev, ...dbSubAreas])).sort());
-            }
+        // Load Cities & Areas from Supabase app_locations table
+        const locData = await fetchLocationsFromDb();
+        setSubAreaOptions(locData.cities);
+        setSubAreaToAreasMap(locData.areasMap);
 
-            // Sync sub_area -> area database records into mapping
-            setSubAreaToAreasMap((prev) => {
-              const nextMap = { ...prev };
-              custAreaData.forEach((c: any) => {
-                const s = c.sub_area?.trim();
-                const a = (c.area || c.city)?.trim();
-                if (s && a) {
-                  const curr = nextMap[s] || DEFAULT_AREAS;
-                  if (!curr.includes(a)) {
-                    nextMap[s] = [a, ...curr];
+        // Fallback: if app_locations table isn't created yet, merge existing customer locations
+        if (!locData.fromDb) {
+          try {
+            const { data: custAreaData } = await supabase.from('customers').select('city, address, sub_area, area').limit(500);
+            if (custAreaData && custAreaData.length > 0) {
+              const dbSubAreas = custAreaData
+                .map((c: any) => (c.city || c.sub_area || '').trim())
+                .filter((v: any) => typeof v === 'string' && v.length > 1);
+              if (dbSubAreas.length > 0) {
+                setSubAreaOptions((prev) => Array.from(new Set([...prev, ...dbSubAreas])).sort());
+              }
+
+              setSubAreaToAreasMap((prev) => {
+                const nextMap = { ...prev };
+                custAreaData.forEach((c: any) => {
+                  const s = c.sub_area?.trim();
+                  const a = (c.area || c.city)?.trim();
+                  if (s && a) {
+                    const curr = nextMap[s] || DEFAULT_AREAS;
+                    if (!curr.includes(a)) {
+                      nextMap[s] = [a, ...curr];
+                    }
                   }
-                }
+                });
+                return nextMap;
               });
-              return nextMap;
-            });
+            }
+          } catch (e) {
+            console.warn('Could not load areas from customers table:', e);
           }
-        } catch (e) {
-          console.warn('Could not load areas from customers table:', e);
         }
 
         // Derive next suggested customer ledger code starting sequentially from 2020-001

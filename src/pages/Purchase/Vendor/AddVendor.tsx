@@ -26,6 +26,15 @@ import {
   DEFAULT_AREAS,
   DEFAULT_SUBAREA_AREAS_MAP,
 } from '../../../components/SubAreaAreaInput';
+import {
+  fetchLocationsFromDb,
+  addCityInDb,
+  renameCityInDb,
+  deleteCityInDb,
+  addAreaInDb,
+  renameAreaInDb,
+  deleteAreaInDb,
+} from '../../../utils/locationService';
 
 const AddVendor = () => {
   const [loading, setLoading] = useState(false);
@@ -89,32 +98,17 @@ const AddVendor = () => {
     navigate('/Purchase/Vendor/List');
   };
 
-  // Custom added Sub Areas (Cities) - shared with Customers via localStorage
-  const [subAreaOptions, setSubAreaOptions] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('uj_custom_sub_areas');
-      const customList: string[] = saved ? JSON.parse(saved) : [];
-      return Array.from(new Set([...DEFAULT_SUB_AREAS, ...customList])).sort();
-    } catch {
-      return DEFAULT_SUB_AREAS;
-    }
-  });
-
-  // Mapping of Sub Area (City) -> List of Areas saved under it
-  const [subAreaToAreasMap, setSubAreaToAreasMap] = useState<Record<string, string[]>>(() => {
-    try {
-      const saved = localStorage.getItem('uj_subarea_areas_map');
-      const customMap = saved ? JSON.parse(saved) : {};
-      return { ...DEFAULT_SUBAREA_AREAS_MAP, ...customMap };
-    } catch {
-      return DEFAULT_SUBAREA_AREAS_MAP;
-    }
-  });
+  // Cities & Areas loaded from Supabase app_locations table
+  const [subAreaOptions, setSubAreaOptions] = useState<string[]>(() => [...DEFAULT_SUB_AREAS].sort());
+  const [subAreaToAreasMap, setSubAreaToAreasMap] = useState<Record<string, string[]>>(() => ({ ...DEFAULT_SUBAREA_AREAS_MAP }));
 
   // Fetch initial metadata and calculate next suggested vendor code (2010-xxx)
   useEffect(() => {
     const fetchMetadata = async () => {
       try {
+        const locData = await fetchLocationsFromDb();
+        setSubAreaOptions(locData.cities);
+        setSubAreaToAreasMap(locData.areasMap);
         if (!isEditMode) {
           const [coaRes, vendRes] = await Promise.all([
             supabase.from('chart_of_accounts').select('account_code, control_code'),
@@ -155,115 +149,94 @@ const AddVendor = () => {
     fetchMetadata();
   }, [isEditMode]);
 
-  const handleAddCustomSubArea = (newVal: string) => {
+  const handleAddCustomSubArea = async (newVal: string) => {
     const clean = newVal.trim();
     if (!clean) return;
-    setSubAreaOptions((prev) => {
-      const updated = Array.from(new Set([clean, ...prev])).sort();
-      try {
-        const saved = localStorage.getItem('uj_custom_sub_areas');
-        const customList: string[] = saved ? JSON.parse(saved) : [];
-        if (!customList.includes(clean)) {
-          localStorage.setItem('uj_custom_sub_areas', JSON.stringify([...customList, clean]));
-        }
-      } catch (e) {
-        console.error('Failed to save custom sub area:', e);
-      }
-      return updated;
-    });
-    toast.success(`Added "${clean}" to Cities`);
+    setSubAreaOptions((prev) => Array.from(new Set([clean, ...prev])).sort());
+    const res = await addCityInDb(clean);
+    if (!res.ok) {
+      toast.error(`Failed to save city to database: ${res.error}`);
+      return;
+    }
+    toast.success(`Saved "${clean}" to Cities (Database)`);
   };
 
-  const handleAddCustomArea = (newArea: string, currentSubArea: string) => {
+  const handleAddCustomArea = async (newArea: string, currentSubArea: string) => {
     const cleanArea = newArea.trim();
     const cleanSub = currentSubArea.trim();
-    if (!cleanArea) return;
+    if (!cleanArea || !cleanSub) return;
 
     setSubAreaToAreasMap((prev) => {
       const existing = prev[cleanSub] || DEFAULT_AREAS;
       const updatedList = Array.from(new Set([cleanArea, ...existing])).sort();
-      const nextMap = { ...prev, [cleanSub]: updatedList };
-
-      try {
-        localStorage.setItem('uj_subarea_areas_map', JSON.stringify(nextMap));
-      } catch (e) {
-        console.error('Failed to save subarea-areas map:', e);
-      }
-
-      return nextMap;
+      return { ...prev, [cleanSub]: updatedList };
     });
 
-    toast.success(`Saved Area "${cleanArea}" under "${cleanSub}"`);
+    const res = await addAreaInDb(cleanSub, cleanArea);
+    if (!res.ok) {
+      toast.error(`Failed to save area to database: ${res.error}`);
+      return;
+    }
+    toast.success(`Saved Area "${cleanArea}" under "${cleanSub}" (Database)`);
   };
 
-  const handleEditCustomSubArea = (oldVal: string, newVal: string) => {
+  const handleEditCustomSubArea = async (oldVal: string, newVal: string) => {
     const cleanNew = newVal.trim();
     if (!cleanNew || oldVal === cleanNew) return;
-    setSubAreaOptions((prev) => {
-      const updated = Array.from(new Set(prev.map(x => (x === oldVal ? cleanNew : x)))).sort();
-      try {
-        const saved = localStorage.getItem('uj_custom_sub_areas');
-        const customList: string[] = saved ? JSON.parse(saved) : [];
-        const nextCustom = Array.from(new Set([...customList.filter(x => x !== oldVal), cleanNew]));
-        localStorage.setItem('uj_custom_sub_areas', JSON.stringify(nextCustom));
-      } catch (e) {
-        console.error('Failed to edit custom sub area:', e);
-      }
-      return updated;
-    });
+    setSubAreaOptions((prev) => Array.from(new Set(prev.map(x => (x === oldVal ? cleanNew : x)))).sort());
     setSubAreaToAreasMap((prev) => {
       if (!prev[oldVal]) return prev;
       const nextMap = { ...prev, [cleanNew]: prev[oldVal] };
       delete nextMap[oldVal];
-      try {
-        localStorage.setItem('uj_subarea_areas_map', JSON.stringify(nextMap));
-      } catch { /* ignore */ }
       return nextMap;
     });
-    toast.success(`Updated "${oldVal}" to "${cleanNew}"`);
-  };
-
-  const handleDeleteCustomSubArea = (val: string) => {
-    setSubAreaOptions((prev) => prev.filter(x => x !== val));
-    try {
-      const saved = localStorage.getItem('uj_custom_sub_areas');
-      if (saved) {
-        const customList: string[] = JSON.parse(saved);
-        localStorage.setItem('uj_custom_sub_areas', JSON.stringify(customList.filter(x => x !== val)));
-      }
-    } catch (e) {
-      console.error('Failed to delete custom sub area:', e);
+    const res = await renameCityInDb(oldVal, cleanNew);
+    if (!res.ok) {
+      toast.error(`Failed to update city in database: ${res.error}`);
+      return;
     }
-    toast.success(`Removed "${val}" from Cities`);
+    toast.success(`Updated "${oldVal}" to "${cleanNew}" in Database`);
   };
 
-  const handleEditCustomArea = (oldArea: string, newArea: string, currentSubArea: string) => {
+  const handleDeleteCustomSubArea = async (val: string) => {
+    setSubAreaOptions((prev) => prev.filter(x => x !== val));
+    const res = await deleteCityInDb(val);
+    if (!res.ok) {
+      toast.error(`Failed to delete city from database: ${res.error}`);
+      return;
+    }
+    toast.success(`Removed "${val}" from Database`);
+  };
+
+  const handleEditCustomArea = async (oldArea: string, newArea: string, currentSubArea: string) => {
     const cleanNew = newArea.trim();
     const cleanSub = currentSubArea.trim();
     if (!cleanNew || oldArea === cleanNew) return;
     setSubAreaToAreasMap((prev) => {
       const existing = prev[cleanSub] || DEFAULT_AREAS;
       const updatedList = Array.from(new Set(existing.map(a => (a === oldArea ? cleanNew : a)))).sort();
-      const nextMap = { ...prev, [cleanSub]: updatedList };
-      try {
-        localStorage.setItem('uj_subarea_areas_map', JSON.stringify(nextMap));
-      } catch { /* ignore */ }
-      return nextMap;
+      return { ...prev, [cleanSub]: updatedList };
     });
-    toast.success(`Updated Area "${oldArea}" to "${cleanNew}"`);
+    const res = await renameAreaInDb(cleanSub, oldArea, cleanNew);
+    if (!res.ok) {
+      toast.error(`Failed to update area in database: ${res.error}`);
+      return;
+    }
+    toast.success(`Updated Area "${oldArea}" to "${cleanNew}" in Database`);
   };
 
-  const handleDeleteCustomArea = (areaToRemove: string, currentSubArea: string) => {
+  const handleDeleteCustomArea = async (areaToRemove: string, currentSubArea: string) => {
     const cleanSub = currentSubArea.trim();
     setSubAreaToAreasMap((prev) => {
       const existing = prev[cleanSub] || DEFAULT_AREAS;
-      const nextMap = { ...prev, [cleanSub]: existing.filter(a => a !== areaToRemove) };
-      try {
-        localStorage.setItem('uj_subarea_areas_map', JSON.stringify(nextMap));
-      } catch { /* ignore */ }
-      return nextMap;
+      return { ...prev, [cleanSub]: existing.filter(a => a !== areaToRemove) };
     });
-    toast.success(`Removed Area "${areaToRemove}"`);
+    const res = await deleteAreaInDb(cleanSub, areaToRemove);
+    if (!res.ok) {
+      toast.error(`Failed to delete area from database: ${res.error}`);
+      return;
+    }
+    toast.success(`Removed Area "${areaToRemove}" from Database`);
   };
 
   // Safe city & area extractor for edit mode
