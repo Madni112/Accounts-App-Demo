@@ -174,6 +174,9 @@ function AddVoucher({ voucherTypePreset }: AddVoucherProps) {
   const [partiesMap, setPartiesMap] = useState<Record<string, PartyMetadata>>({});
   const [fetchedVoucher, setFetchedVoucher] = useState<any>(null);
   const [nextVoucherNo, setNextVoucherNo] = useState<string>('VCH-001');
+  const [receivedNow, setReceivedNow] = useState<string>('');
+  const [receivedAccountCode, setReceivedAccountCode] = useState<string>('1010-001');
+  const [linkedCrvId, setLinkedCrvId] = useState<number | string | null>(null);
 
   const editData = location.state?.voucher || fetchedVoucher;
   const isEditMode = !!editData;
@@ -203,6 +206,27 @@ function AddVoucher({ voucherTypePreset }: AddVoucherProps) {
           if (vDb) {
             currentVoucher = vDb;
             setFetchedVoucher(vDb);
+          }
+        }
+
+        // If editing an SAV, load any linked CRV payment
+        if (activePreset === 'SAV' && currentVoucher?.id) {
+          const { data: linkedCrv } = await supabase
+            .from('financial_vouchers')
+            .select('id, total_amount, items')
+            .like('voucher_no', 'CRV-%')
+            .or(`original_invoice_no.eq.${currentVoucher.voucher_no},metadata->>linked_sav_id.eq.${currentVoucher.id}`)
+            .limit(1)
+            .maybeSingle();
+          if (linkedCrv) {
+            setLinkedCrvId(linkedCrv.id);
+            setReceivedNow(String(linkedCrv.total_amount || ''));
+            const cashItem = Array.isArray(linkedCrv.items)
+              ? linkedCrv.items.find((it: any) => Number(it.debit) > 0)
+              : null;
+            if (cashItem?.accountCode) {
+              setReceivedAccountCode(String(cashItem.accountCode));
+            }
           }
         }
 
@@ -706,7 +730,12 @@ function AddVoucher({ voucherTypePreset }: AddVoucherProps) {
               const amt = effectiveDebit || effectiveCredit;
               effectiveDebit = amt;
               effectiveCredit = 0;
-            } else if (activePreset === 'SRV') {
+            } else if (activePreset === 'SAV') {
+            const recAmt = Math.max(0, Number(receivedNow) || 0);
+            impactSign = '+';
+            impactDesc = 'Sale Debit (+Receivable)';
+            expectedNewBalance = oldBalance + currentEnteredAmount - recAmt;
+          } else if (activePreset === 'SRV') {
               const amt = effectiveDebit || effectiveCredit;
               effectiveDebit = 0;
               effectiveCredit = amt;
@@ -773,11 +802,15 @@ function AddVoucher({ voucherTypePreset }: AddVoucherProps) {
                 return await supabase
                   .from('financial_vouchers')
                   .update(payloadToTry)
-                  .eq('id', editData.id);
+                  .eq('id', editData.id)
+                  .select('id, voucher_no')
+                  .maybeSingle();
               } else {
                 return await supabase
                   .from('financial_vouchers')
-                  .insert([payloadToTry]);
+                  .insert([payloadToTry])
+                  .select('id, voucher_no')
+                  .maybeSingle();
               }
             };
 
@@ -798,6 +831,72 @@ function AddVoucher({ voucherTypePreset }: AddVoucherProps) {
             }
 
             if (saveResult.error) throw saveResult.error;
+
+            // Handle linked CRV for instant payment on SAV
+            if (activePreset === 'SAV') {
+              const savedSavId = saveResult.data?.id || editData?.id;
+              const savedSavNo = saveResult.data?.voucher_no || values.voucherNo;
+              const recAmt = Math.max(0, Number(receivedNow) || 0);
+
+              if (recAmt > 0) {
+                const recAcc = allAccounts.find((a: any) => a.account_code === receivedAccountCode);
+                const recAccTitle = recAcc?.account_title || 'Cash in Hand';
+                const crvItems = [
+                  {
+                    accountCode: receivedAccountCode,
+                    accountTitle: recAccTitle,
+                    description: `Received against ${savedSavNo}`,
+                    debit: recAmt,
+                    credit: 0,
+                  },
+                  {
+                    accountCode: firstItem.accountCode,
+                    accountTitle: firstAcc?.account_title || '',
+                    description: `Payment against ${savedSavNo}`,
+                    debit: 0,
+                    credit: recAmt,
+                  },
+                ];
+                const crvPayload: any = {
+                  voucher_type: 'Customer Receive Voucher',
+                  voucher_date: values.voucherDate,
+                  narration: `Instant payment against ${savedSavNo}`,
+                  total_amount: recAmt,
+                  items: crvItems,
+                  account_code: firstItem.accountCode || '',
+                  account_title: firstAcc?.account_title || '',
+                  debit: 0,
+                  credit: recAmt,
+                  original_invoice_no: savedSavNo,
+                  metadata: {
+                    preset: 'CRV',
+                    party_type: 'customer',
+                    party_code: firstItem.accountCode || '',
+                    party_name: firstAcc?.account_title || '',
+                    linked_sav_id: savedSavId,
+                    linked_sav_no: savedSavNo,
+                  },
+                };
+
+                if (linkedCrvId) {
+                  await supabase.from('financial_vouchers').update(crvPayload).eq('id', linkedCrvId);
+                } else {
+                  const { data: crvList } = await supabase
+                    .from('financial_vouchers')
+                    .select('voucher_no')
+                    .like('voucher_no', 'CRV-%');
+                  let maxCrv = 0;
+                  (crvList || []).forEach((r: any) => {
+                    const m = String(r.voucher_no || '').match(/(\d+)$/);
+                    if (m) maxCrv = Math.max(maxCrv, parseInt(m[1], 10));
+                  });
+                  crvPayload.voucher_no = `CRV-${String(maxCrv + 1).padStart(3, '0')}`;
+                  await supabase.from('financial_vouchers').insert([crvPayload]);
+                }
+              } else if (linkedCrvId) {
+                await supabase.from('financial_vouchers').delete().eq('id', linkedCrvId);
+              }
+            }
 
             // Two-Way Live Balance Sync
             try {
@@ -966,6 +1065,11 @@ function AddVoucher({ voucherTypePreset }: AddVoucherProps) {
             impactSign = '+';
             impactDesc = 'Sale Debit (+Receivable)';
             expectedNewBalance = oldBalance + currentEnteredAmount;
+          } else if (activePreset === 'SAV') {
+            const recAmt = Math.max(0, Number(receivedNow) || 0);
+            impactSign = '+';
+            impactDesc = 'Sale Debit (+Receivable)';
+            expectedNewBalance = oldBalance + currentEnteredAmount - recAmt;
           } else if (activePreset === 'SRV') {
             impactSign = '-';
             impactDesc = 'Return Credit (-Receivable)';
@@ -1142,6 +1246,46 @@ function AddVoucher({ voucherTypePreset }: AddVoucherProps) {
                       </div>
                     </div>
 
+                    {/* Optional Instant Payment on SAV */}
+                    {activePreset === 'SAV' && (
+                      <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1">
+                              Amount Received Now (Optional)
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="any"
+                              value={receivedNow}
+                              onChange={(e) => setReceivedNow(e.target.value)}
+                              placeholder="0.00"
+                              className="w-full text-xs font-bold font-mono px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-1">
+                              Receive Into (Cash / Bank)
+                            </label>
+                            <select
+                              value={receivedAccountCode}
+                              onChange={(e) => setReceivedAccountCode(e.target.value)}
+                              className="w-full text-xs font-bold px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white outline-none focus:border-emerald-500 cursor-pointer"
+                            >
+                              {allAccounts
+                                .filter((a: any) => String(a.account_code).startsWith('1010') || String(a.account_code).startsWith('1020'))
+                                .map((a: any) => (
+                                  <option key={a.account_code} value={a.account_code}>
+                                    {a.account_code} - {a.account_title}
+                                  </option>
+                                ))}
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Field 3: Bill # / Particulars Reference */}
                     <div className="space-y-1.5">
                       <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -1278,6 +1422,18 @@ function AddVoucher({ voucherTypePreset }: AddVoucherProps) {
                             {impactSign}Rs. {currentEnteredAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </span>
                         </div>
+
+                        {/* 2b. Instant Payment Received Now (SAV) */}
+                        {activePreset === 'SAV' && Number(receivedNow) > 0 && (
+                          <div className="flex justify-between items-center p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+                            <span className="font-sans font-bold text-emerald-700 dark:text-emerald-400">
+                              2b. Received Now (CRV):
+                            </span>
+                            <span className="font-black text-emerald-600 dark:text-emerald-400">
+                              -Rs. {Number(receivedNow).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                            </span>
+                          </div>
+                        )}
 
                         {/* 3. Expected New Balance Hero Card */}
                         <div className="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-900 text-white shadow-xs space-y-1">

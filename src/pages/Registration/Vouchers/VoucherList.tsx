@@ -253,7 +253,15 @@ function VoucherList({ voucherTypePreset }: VoucherListProps) {
         : null;
       const vendCode = vendItem ? (vendItem.accountCode || vendItem.account_code || '').trim() : (String(voucher.account_code || '').startsWith('2010-') ? voucher.account_code.trim() : '');
 
-      // 2. Delete voucher from database
+      // 2. Delete voucher from database (and any linked CRV if deleting an SAV)
+      if (rawNo.startsWith('SAV-')) {
+        await supabase
+          .from('financial_vouchers')
+          .delete()
+          .like('voucher_no', 'CRV-%')
+          .or(`original_invoice_no.eq.${vNo},metadata->>linked_sav_id.eq.${voucher.id}`);
+      }
+
       const { error: delErr } = await supabase
         .from('financial_vouchers')
         .delete()
