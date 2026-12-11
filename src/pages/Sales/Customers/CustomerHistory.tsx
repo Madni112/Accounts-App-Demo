@@ -7,7 +7,7 @@ import TableActions from '../../../ui/TableActions';
 import { useAuth } from '../../../Context/Auth';
 import { useLanguage } from '../../../Context/LanguageContext';
 import { DEFAULT_SUB_AREAS } from '../../../components/SubAreaAreaInput';
-import { MdAccountBalanceWallet, MdAdd, MdEdit, MdClose, MdCheckCircle, MdArrowUpward, MdArrowDownward, MdCloudUpload, MdReceiptLong } from 'react-icons/md';
+import { MdAccountBalanceWallet, MdAdd, MdEdit, MdDelete, MdClose, MdCheckCircle, MdArrowUpward, MdArrowDownward, MdCloudUpload, MdReceiptLong } from 'react-icons/md';
 import CustomerImportModal from './CustomerImportModal';
 
 const getCustomerDisplayName = (c: any): string => {
