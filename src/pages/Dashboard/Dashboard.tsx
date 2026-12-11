@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+﻿import React, { useEffect, useState, useMemo } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../Context/supabaseClient';
@@ -35,7 +35,7 @@ import ActionCard from '../../ui/ActionCard';
 import { useAuth } from '../../Context/Auth';
 import { useLanguage } from '../../Context/LanguageContext';
 
-// Types for Wholesale Cloth Accounting Dashboard
+// Types for Wholesale Business Accounting Dashboard
 interface ReceivableCustomer {
   id: string | number;
   invoiceNo: string;
@@ -248,7 +248,7 @@ const Dashboard: React.FC = () => {
             id: v.id,
             vendorCode: v.vendor_code || v.vendorCode || `V-${String(v.id).padStart(3, '0')}`,
             vendorName: v.vendor_name || v.name || 'Vendor / Mill',
-            city: v.city || v.address || 'Cloth Market',
+            city: v.city || v.address || 'Business Market',
             phone: v.phone || v.phone_no || v.cell_no || '-',
             outstandingBalance: effectiveBal
           });
@@ -267,7 +267,7 @@ const Dashboard: React.FC = () => {
         voucherType: v.voucher_type || 'Journal Voucher',
         voucherDate: v.voucher_date || (v.created_at ? v.created_at.split('T')[0] : 'Today'),
         accountTitle: v.account_title || v.party_name || 'General Khata',
-        narration: v.narration || v.notes || v.remarks || 'Cloth Khata Entry',
+        narration: v.narration || v.notes || v.remarks || 'Business Khata Entry',
         amount: Number(v.total_amount || v.amount || 0)
       }));
       setRecentVouchers(recentList);

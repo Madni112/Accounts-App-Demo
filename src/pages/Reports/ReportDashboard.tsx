@@ -3473,10 +3473,10 @@ export const ReportDashboard: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <h1 className="text-xl font-black text-slate-950 uppercase tracking-tight">
-                    Accounts App Demo Cloth
+                    Accounts App Demo
                   </h1>
                   <div className="text-[10px] text-slate-600 font-medium">
-                    Cloth Retail & Wholesale Accounts Management
+                    Retail & Wholesale Accounts Management
                   </div>
                 </div>
                 <div className="text-right">

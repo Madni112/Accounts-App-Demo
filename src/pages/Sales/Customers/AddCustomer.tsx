@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
@@ -86,7 +86,7 @@ const DEFAULT_SUB_AREAS = [
 ];
 
 const DEFAULT_AREAS = [
-  'Cloth Market',
+  'Business Market',
   'Resham Gali',
   'Shahi Bazaar',
   'Saddar',
@@ -94,13 +94,13 @@ const DEFAULT_AREAS = [
   'Qasimabad',
   'Auto Bhan',
   'Boulton Market',
-  'Jama Cloth Market',
+  'Jama Business Market',
   'Tariq Road',
   'Hyderi',
   'PECHS',
   'North Nazimabad',
   'Clifton',
-  'Azam Cloth Market',
+  'Azam Business Market',
   'Anarkali Bazaar',
   'Liberty Market',
   'Rail Bazaar',
@@ -108,27 +108,27 @@ const DEFAULT_AREAS = [
 
 const DEFAULT_SUBAREA_AREAS_MAP: Record<string, string[]> = {
   // Cities mapping to their local areas
-  'Hyderabad': ['Cloth Market', 'Resham Gali', 'Shahi Bazaar', 'Saddar', 'Latifabad', 'Qasimabad', 'Auto Bhan', 'Tilak Incline', 'Tower'],
-  'Karachi': ['Boulton Market', 'Jama Cloth Market', 'Tariq Road', 'Saddar', 'Hyderi', 'Liaquat Market', 'Clifton', 'PECHS', 'SITE', 'Gulshan-e-Iqbal', 'Korangi'],
-  'Sukkur': ['Station Road', 'Main Sarafa Bazaar', 'Cloth Market', 'Clock Tower', 'Barrage Colony', 'Military Road'],
-  'Lahore': ['Azam Cloth Market', 'Anarkali Bazaar', 'Ichhra Bazaar', 'Liberty Market', 'Shah Alam Market', 'Gulberg', 'Mall Road'],
+  'Hyderabad': ['Business Market', 'Resham Gali', 'Shahi Bazaar', 'Saddar', 'Latifabad', 'Qasimabad', 'Auto Bhan', 'Tilak Incline', 'Tower'],
+  'Karachi': ['Boulton Market', 'Jama Business Market', 'Tariq Road', 'Saddar', 'Hyderi', 'Liaquat Market', 'Clifton', 'PECHS', 'SITE', 'Gulshan-e-Iqbal', 'Korangi'],
+  'Sukkur': ['Station Road', 'Main Sarafa Bazaar', 'Business Market', 'Clock Tower', 'Barrage Colony', 'Military Road'],
+  'Lahore': ['Azam Business Market', 'Anarkali Bazaar', 'Ichhra Bazaar', 'Liberty Market', 'Shah Alam Market', 'Gulberg', 'Mall Road'],
   'Faisalabad': ['Rail Bazaar', 'Clock Tower', 'Karkhana Bazaar', 'Jhang Bazaar', 'Montgomery Bazaar', 'D Ground'],
   'Rawalpindi': ['Rabi Center', 'Raja Bazaar', 'Moti Bazaar', 'Saddar', 'Commercial Market'],
-  'Multan': ['Hussain Agahi Bazaar', 'Gulgast Colony', 'Cantonment', 'Cloth Market'],
+  'Multan': ['Hussain Agahi Bazaar', 'Gulgast Colony', 'Cantonment', 'Business Market'],
   'Peshawar': ['Karkhano Market', 'Shaheen Bazaar', 'Qissa Khwani', 'University Road'],
   'Quetta': ['Liaquat Bazaar', 'Suraj Ganj Bazaar', 'Kandahari Bazaar'],
-  'Nawabshah': ['Cloth Market', 'Chakra Bazaar', 'Masjid Road'],
-  'Mirpurkhas': ['Shahi Bazaar', 'Station Road', 'Cloth Market'],
+  'Nawabshah': ['Business Market', 'Chakra Bazaar', 'Masjid Road'],
+  'Mirpurkhas': ['Shahi Bazaar', 'Station Road', 'Business Market'],
   'Larkana': ['Shahi Bazaar', 'Station Road', 'Bank Square'],
 
   // Specific Bazaars mapping to their parent areas / cities
-  'Resham Gali': ['Cloth Market', 'Hyderabad', 'Sindh'],
-  'Main Sarafa Bazaar': ['Cloth Market', 'Hyderabad', 'Sukkur'],
-  'Cloth Market': ['Hyderabad', 'Karachi', 'Sukkur'],
+  'Resham Gali': ['Business Market', 'Hyderabad', 'Sindh'],
+  'Main Sarafa Bazaar': ['Business Market', 'Hyderabad', 'Sukkur'],
+  'Business Market': ['Hyderabad', 'Karachi', 'Sukkur'],
   'Shahi Bazaar': ['Hyderabad', 'Mirpurkhas', 'Sindh'],
   'Station Road': ['Sukkur', 'Mirpurkhas', 'Sindh'],
   'Boulton Market': ['Saddar', 'Karachi'],
-  'Jama Cloth Market': ['M.A. Jinnah Road', 'Saddar', 'Karachi'],
+  'Jama Business Market': ['M.A. Jinnah Road', 'Saddar', 'Karachi'],
   'Tariq Road': ['PECHS', 'Karachi'],
   'Hyderi Market': ['North Nazimabad', 'Karachi'],
   'Shershah Market': ['SITE', 'Karachi'],
@@ -136,7 +136,7 @@ const DEFAULT_SUBAREA_AREAS_MAP: Record<string, string[]> = {
   'Cliff Shopping Mall': ['Clifton', 'Karachi'],
   'Ashiana Center': ['Clifton', 'Karachi'],
   'Anarkali Bazaar': ['Lahore', 'Punjab'],
-  'Azam Cloth Market': ['Lahore', 'Punjab'],
+  'Azam Business Market': ['Lahore', 'Punjab'],
   'Liberty Market': ['Gulberg', 'Lahore'],
   'Ichhra Bazaar': ['Lahore', 'Punjab'],
   'Rail Bazaar': ['Faisalabad', 'Punjab'],
@@ -454,7 +454,7 @@ const AddCustomer: React.FC = () => {
       subArea = data.city;
     }
 
-    // Check if Location was recorded in notes e.g. "Location: Hyderabad | Cloth Market"
+    // Check if Location was recorded in notes e.g. "Location: Hyderabad | Business Market"
     if (data.notes && data.notes.includes('Location:')) {
       const match = data.notes.match(/Location:\s*([^|\n]+)(?:\s*\|\s*([^\n]+))?/);
       if (match) {
@@ -1079,7 +1079,7 @@ const AddCustomer: React.FC = () => {
                       name="customerName"
                       onChange={handleChange}
                       value={values.customerName}
-                      placeholder="e.g. Haji Muhammad / Al-Madina Cloth House"
+                      placeholder="e.g. Haji Muhammad / Al-Madina Business House"
                       className={`w-full rounded-xl border bg-slate-50/50 dark:bg-boxdark text-slate-900 dark:text-white px-4 py-3 text-xs font-semibold outline-none transition focus:bg-white dark:focus:bg-boxdark focus:ring-2 focus:ring-primary/20 ${
                         touched.customerName && errors.customerName 
                           ? 'border-red-500 focus:border-red-500' 

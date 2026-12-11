@@ -1845,8 +1845,8 @@ export const getLoans = async (_tenantSlug?: string, _branchId?: number) => {
   }
   if (banks.length === 0) {
     banks = [
-      { id: 1, bankName: 'Meezan Bank', accountTitle: 'ACCOUNTS APP DEMO CLOTH', accountNumber: '0102030405' },
-      { id: 2, bankName: 'Habib Bank Limited (HBL)', accountTitle: 'ACCOUNTS APP DEMO CLOTH', accountNumber: '9876543210' }
+      { id: 1, bankName: 'Meezan Bank', accountTitle: 'ACCOUNTS APP DEMO', accountNumber: '0102030405' },
+      { id: 2, bankName: 'Habib Bank Limited (HBL)', accountTitle: 'ACCOUNTS APP DEMO', accountNumber: '9876543210' }
     ];
   }
 

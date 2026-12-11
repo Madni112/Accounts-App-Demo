@@ -244,7 +244,7 @@ export const QUICK_MAP: Record<string, string> = {
     'no transaction voucher slips documented inside system history logs': 'کوئی واؤچر ریکارڈ نہیں ملا۔',
 
   // Top Nav & Brand
-    'accounts app demo cloth': 'عزیر جبران کلوتھ',
+    'accounts app demo': 'عزیر جبران کلوتھ',
     'accounts app demo': 'عزیر جبران',
     'cloth erp': 'کلوتھ کھاتہ',
     'cloth retail & wholesale': 'کلوتھ ریٹیل اینڈ ہول سیل',

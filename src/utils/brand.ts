@@ -1,8 +1,8 @@
 ﻿/**
- * Dynamic Enterprise Branding Configuration for Accounts App Demo Cloth
+ * Dynamic Enterprise Branding Configuration for Accounts App Demo
  * 
  * Guarantees zero cross-contamination so brand name, codes, and credentials
- * remain strictly scoped to ACCOUNTS APP DEMO CLOTH.
+ * remain strictly scoped to ACCOUNTS APP DEMO.
  */
 
 export interface BrandConfig {
@@ -29,16 +29,16 @@ export function getBrandConfig(): BrandConfig {
   return {
     isAlm: false,
     code: 'UJC',
-    name: 'Accounts App Demo Cloth',
-    fullName: 'ACCOUNTS APP DEMO CLOTH',
+    name: 'Accounts App Demo',
+    fullName: 'ACCOUNTS APP DEMO',
     brandWord1: 'UZAIR',
     brandWord2: 'JIBRAN',
-    brandSuffix: 'CLOTH',
+    brandSuffix: 'BUSINESS',
     shortName: 'UJC',
-    portalName: 'Accounts App Demo Cloth (UJC)',
+    portalName: 'Accounts App Demo (UJC)',
     adminEmail: 'uzairjibran@nht.com',
     supportPhone: '0312-8039911',
-    address: 'Cloth Market, Pakistan',
+    address: 'Business Market, Pakistan',
     tagline: 'Retail & Wholesale Textile Management Infrastructure',
   };
 }

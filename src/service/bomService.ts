@@ -1,4 +1,4 @@
-import { supabase } from '../Context/supabaseClient';
+﻿import { supabase } from '../Context/supabaseClient';
 
 export interface BomItem {
   id?: string;
@@ -67,7 +67,7 @@ const DEFAULT_SAMPLE_BOMS: BomHeader[] = [
     items: [
       {
         id: 'item-1-1',
-        item_name: 'Superfine Cotton Grey Cloth',
+        item_name: 'Superfine Cotton Grey Business',
         item_code: 'RAW-COT-01',
         quantity: 225,
         uom: 'Meters',

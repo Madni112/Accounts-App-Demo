@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'; 
+﻿import React, { useEffect, useState } from 'react'; 
 import { useNavigate } from 'react-router-dom'; 
 import { supabase } from '../../../Context/supabaseClient'; 
 import { toast } from 'react-hot-toast'; 
@@ -386,7 +386,7 @@ const CustomerHistory = () => {
     let city = c.city || c.sub_area || c.subArea || '';
     let area = c.area || '';
 
-    // Check if saved inside notes (e.g. "Location: Hyderabad | Cloth Market")
+    // Check if saved inside notes (e.g. "Location: Hyderabad | Business Market")
     if (c.notes && c.notes.includes('Location:')) {
       const match = c.notes.match(/Location:\s*([^|\n]+)(?:\s*\|\s*([^\n]+))?/);
       if (match) {

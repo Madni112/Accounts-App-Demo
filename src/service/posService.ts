@@ -248,8 +248,8 @@ const STORAGE_VISIBILITY = 'uj_pos_visibility_v1';
 
 export const DEFAULT_POS_SETTINGS: PosSettings = {
   terminal_name: 'Register 01',
-  store_title: 'Accounts App Demo Cloth',
-  store_address: 'Cloth Market, Hyderabad, Sindh',
+  store_title: 'Accounts App Demo',
+  store_address: 'Business Market, Hyderabad, Sindh',
   store_phone: '+92 300 1234567',
   tax_id: 'NTN-786110',
   receipt_paper_size: '80mm',
@@ -1500,7 +1500,7 @@ export const posService = {
     }
 
     return [
-      { id: 'cat-1', name: 'Cloth & Fabrics', show_in_pos: true },
+      { id: 'cat-1', name: 'Business & Fabrics', show_in_pos: true },
       { id: 'cat-2', name: 'Suits', show_in_pos: true }
     ];
   },

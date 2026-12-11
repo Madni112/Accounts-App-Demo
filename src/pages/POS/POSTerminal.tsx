@@ -2007,7 +2007,7 @@ export const POSTerminal: React.FC = () => {
                     .filter(Boolean)
                     .map((s) => String(s).trim())
                     .filter((v, i, a) => a.indexOf(v) === i && v.toLowerCase() !== cat.name.toLowerCase());
-                  const subtitleText = hierarchyParts.length > 0 ? hierarchyParts.join(' • ') : 'Cloth Category';
+                  const subtitleText = hierarchyParts.length > 0 ? hierarchyParts.join(' • ') : 'Business Category';
 
                   if (catStyle === 'card') {
                     return (
@@ -3804,7 +3804,7 @@ export const POSTerminal: React.FC = () => {
             {/* Thermal Print Receipt */}
             <div className="bg-white text-black p-4 rounded-sm font-mono text-xs space-y-2 border border-slate-300 shadow-sm">
               <div className="text-center space-y-0.5 pb-2 border-b border-dashed border-black">
-                <h4 className="font-extrabold text-sm uppercase">{posConfig.store_title || 'Accounts App Demo Cloth'}</h4>
+                <h4 className="font-extrabold text-sm uppercase">{posConfig.store_title || 'Accounts App Demo'}</h4>
                 <p className="text-[10px]">DAILY Z-REPORT • CASHIER CLOSE</p>
                 <p className="text-[10px]">Terminal: {selectedZReport.terminal_code}</p>
                 <p className="text-[10px]">Cashier: {selectedZReport.cashier_name}</p>

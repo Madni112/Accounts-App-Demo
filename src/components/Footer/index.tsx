@@ -8,7 +8,7 @@ const Footer: React.FC = () => {
   const { isRTL } = useLanguage();
   const currentYear = new Date().getFullYear();
 
-  const brandTitle = isRTL ? 'عزیر جبران کلوتھ' : 'ACCOUNTS APP DEMO CLOTH';
+  const brandTitle = isRTL ? 'عزیر جبران کلوتھ' : 'ACCOUNTS APP DEMO';
 
   return (
     <footer className="print:hidden w-full border-t border-slate-200/80 backdrop-blur-md bg-white/90 px-4 py-3.5 dark:border-slate-800 dark:bg-[#1E293B]/90 md:px-6 2xl:px-8 duration-200 transition-all">

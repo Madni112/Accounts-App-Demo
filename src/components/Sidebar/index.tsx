@@ -703,13 +703,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 style={{ color: isLightSidebar ? '#0F172A' : '#FFFFFF' }}
                 className={`font-black tracking-tight text-sm leading-tight truncate ${isRTL ? 'font-sans' : 'font-cinzel'}`}
               >
-                {isRTL ? 'عزیر جبران کلوتھ' : (brand.fullName || 'ACCOUNTS APP DEMO CLOTH')}
+                {isRTL ? 'عزیر جبران کلوتھ' : (brand.fullName || 'ACCOUNTS APP DEMO')}
               </span>
               <span
                 style={{ color: isLightSidebar ? '#64748B' : '#94A3B8' }}
                 className="text-[10px] font-mono tracking-wider uppercase font-bold"
               >
-                {isRTL ? 'کلوتھ کھاتہ' : 'CLOTH ACCOUNTS'}
+                {isRTL ? 'کلوتھ کھاتہ' : 'BUSINESS ACCOUNTS'}
               </span>
             </div>
           </NavLink>

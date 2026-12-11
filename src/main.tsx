@@ -68,7 +68,7 @@ class RootErrorBoundary extends React.Component<
                 letterSpacing: '-0.02em',
               }}
             >
-              ACCOUNTS APP DEMO CLOTH
+              ACCOUNTS APP DEMO
             </h2>
             <p
               style={{

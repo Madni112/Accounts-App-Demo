@@ -47,15 +47,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const saved = localStorage.getItem('zac_user_role');
       if (saved && saved.toLowerCase().includes('tiles')) {
-        return 'Cloth Retail & Wholesale';
+        return 'Retail & Wholesale';
       }
-      return saved || 'Cloth Retail & Wholesale';
+      return saved || 'Retail & Wholesale';
     } catch (_) {
-      return 'Cloth Retail & Wholesale';
+      return 'Retail & Wholesale';
     }
   });
   const [tenantId, setTenantId] = useState<string | null>('bashir');
-  const [businessName, setBusinessName] = useState<string | null>('ACCOUNTS APP DEMO CLOTH');
+  const [businessName, setBusinessName] = useState<string | null>('ACCOUNTS APP DEMO');
   const [userEmail, setUserEmail] = useState<string | null>(() => {
     try {
       return localStorage.getItem('zac_user_email') || null;
@@ -236,7 +236,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               userRole = tenantRecord.business_activity;
             }
             if (userRole && userRole.toLowerCase().includes('tiles')) {
-              userRole = 'Cloth Retail & Wholesale';
+              userRole = 'Retail & Wholesale';
             }
             if (tenantRecord.name) empName = tenantRecord.name;
             if (Array.isArray(tenantRecord.allowed_modules) && tenantRecord.allowed_modules.length > 0) {
@@ -263,7 +263,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       if (userRole && userRole.toLowerCase().includes('tiles')) {
-        userRole = 'Cloth Retail & Wholesale';
+        userRole = 'Retail & Wholesale';
       }
 
       setIsAuthenticated(true);
@@ -271,7 +271,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUserEmail(email || null);
       setRole(userRole);
       setTenantId('uzair');
-      setBusinessName('ACCOUNTS APP DEMO CLOTH');
+      setBusinessName('ACCOUNTS APP DEMO');
       setAllowedModules(userPermissions);
       setUserLocationId(locId);
       setUserLocationName(locName);
@@ -292,7 +292,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUserEmail(null);
       setRole('Super Admin');
       setTenantId(null);
-      setBusinessName('ACCOUNTS APP DEMO CLOTH');
+      setBusinessName('ACCOUNTS APP DEMO');
       setUserLocationId(null);
       setUserLocationName(null);
       setUserName(null);

@@ -554,7 +554,7 @@ export const POSRegister: React.FC<POSRegisterProps> = ({ embedded, onBack }) =>
     for (const ord of filteredOrders) {
       if (ord.status === 'Voided') continue;
       for (const item of ord.items || []) {
-        const cat = item.category || 'General Cloth';
+        const cat = item.category || 'General Business';
         if (!map[cat]) {
           map[cat] = { category: cat, quantity: 0, revenue: 0, ordersCount: 0 };
         }
@@ -589,7 +589,7 @@ export const POSRegister: React.FC<POSRegisterProps> = ({ embedded, onBack }) =>
             id: key,
             name: item.product_name,
             code: item.product_code,
-            category: item.category || 'Cloth',
+            category: item.category || 'Business',
             quantity: 0,
             revenue: 0,
             unitPrice: Number(item.unit_price) || 0
@@ -1032,7 +1032,7 @@ export const POSRegister: React.FC<POSRegisterProps> = ({ embedded, onBack }) =>
             <div>
               <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Top Category</span>
               <span className="font-extrabold text-indigo-600 dark:text-indigo-400 text-sm">
-                {categoryStats.list[0]?.category || 'Cloth Collection'}
+                {categoryStats.list[0]?.category || 'Business Collection'}
               </span>
             </div>
           </div>

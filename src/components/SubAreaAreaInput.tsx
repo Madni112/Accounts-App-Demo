@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+﻿import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { MdClose, MdKeyboardArrowDown, MdAdd, MdLocationOn, MdLockOutline, MdEdit, MdCheck, MdDeleteOutline } from 'react-icons/md';
 
 interface SubAreaAreaInputProps {
@@ -52,7 +52,7 @@ export const DEFAULT_SUB_AREAS = [
 ];
 
 export const DEFAULT_AREAS = [
-  'Cloth Market',
+  'Business Market',
   'Resham Gali',
   'Shahi Bazaar',
   'Saddar',
@@ -60,13 +60,13 @@ export const DEFAULT_AREAS = [
   'Qasimabad',
   'Auto Bhan',
   'Boulton Market',
-  'Jama Cloth Market',
+  'Jama Business Market',
   'Tariq Road',
   'Hyderi',
   'PECHS',
   'North Nazimabad',
   'Clifton',
-  'Azam Cloth Market',
+  'Azam Business Market',
   'Anarkali Bazaar',
   'Liberty Market',
   'Rail Bazaar',
@@ -74,29 +74,29 @@ export const DEFAULT_AREAS = [
 
 export const DEFAULT_SUBAREA_AREAS_MAP: Record<string, string[]> = {
   // Cities mapping to their local areas
-  'Hyderabad': ['Cloth Market', 'Resham Gali', 'Shahi Bazaar', 'Saddar', 'Latifabad', 'Qasimabad', 'Auto Bhan', 'Tilak Incline', 'Tower'],
-  'Karachi': ['Boulton Market', 'Jama Cloth Market', 'Tariq Road', 'Saddar', 'Hyderi', 'Liaquat Market', 'Clifton', 'PECHS', 'SITE', 'Gulshan-e-Iqbal', 'Korangi'],
-  'Sukkur': ['Station Road', 'Main Sarafa Bazaar', 'Cloth Market', 'Clock Tower', 'Barrage Colony', 'Military Road'],
-  'Lahore': ['Azam Cloth Market', 'Anarkali Bazaar', 'Ichhra Bazaar', 'Liberty Market', 'Shah Alam Market', 'Gulberg', 'Mall Road'],
+  'Hyderabad': ['Business Market', 'Resham Gali', 'Shahi Bazaar', 'Saddar', 'Latifabad', 'Qasimabad', 'Auto Bhan', 'Tilak Incline', 'Tower'],
+  'Karachi': ['Boulton Market', 'Jama Business Market', 'Tariq Road', 'Saddar', 'Hyderi', 'Liaquat Market', 'Clifton', 'PECHS', 'SITE', 'Gulshan-e-Iqbal', 'Korangi'],
+  'Sukkur': ['Station Road', 'Main Sarafa Bazaar', 'Business Market', 'Clock Tower', 'Barrage Colony', 'Military Road'],
+  'Lahore': ['Azam Business Market', 'Anarkali Bazaar', 'Ichhra Bazaar', 'Liberty Market', 'Shah Alam Market', 'Gulberg', 'Mall Road'],
   'Faisalabad': ['Rail Bazaar', 'Clock Tower', 'Karkhana Bazaar', 'Jhang Bazaar', 'Montgomery Bazaar', 'D Ground'],
   'Rawalpindi': ['Rabi Center', 'Raja Bazaar', 'Moti Bazaar', 'Saddar', 'Commercial Market'],
-  'Multan': ['Hussain Agahi Bazaar', 'Gulgast Colony', 'Cantonment', 'Cloth Market'],
+  'Multan': ['Hussain Agahi Bazaar', 'Gulgast Colony', 'Cantonment', 'Business Market'],
   'Peshawar': ['Karkhano Market', 'Shaheen Bazaar', 'Qissa Khwani', 'University Road'],
   'Quetta': ['Liaquat Bazaar', 'Suraj Ganj Bazaar', 'Kandahari Bazaar'],
-  'Nawabshah': ['Cloth Market', 'Chakra Bazaar', 'Masjid Road'],
-  'Mirpurkhas': ['Shahi Bazaar', 'Station Road', 'Cloth Market'],
-  'Matli': ['Main Bazaar', 'Cloth Market', 'Station Road', 'Grain Market'],
+  'Nawabshah': ['Business Market', 'Chakra Bazaar', 'Masjid Road'],
+  'Mirpurkhas': ['Shahi Bazaar', 'Station Road', 'Business Market'],
+  'Matli': ['Main Bazaar', 'Business Market', 'Station Road', 'Grain Market'],
   'ماتلی': ['مین بازار', 'کلاتھ مارکیٹ', 'اسٹیشن روڈ', 'غلہ منڈی'],
   'Larkana': ['Shahi Bazaar', 'Station Road', 'Bank Square'],
 
   // Specific Bazaars mapping to their parent areas / cities
-  'Resham Gali': ['Cloth Market', 'Hyderabad', 'Sindh'],
-  'Main Sarafa Bazaar': ['Cloth Market', 'Hyderabad', 'Sukkur'],
-  'Cloth Market': ['Hyderabad', 'Karachi', 'Sukkur'],
+  'Resham Gali': ['Business Market', 'Hyderabad', 'Sindh'],
+  'Main Sarafa Bazaar': ['Business Market', 'Hyderabad', 'Sukkur'],
+  'Business Market': ['Hyderabad', 'Karachi', 'Sukkur'],
   'Shahi Bazaar': ['Hyderabad', 'Mirpurkhas', 'Sindh'],
   'Station Road': ['Sukkur', 'Mirpurkhas', 'Sindh'],
   'Boulton Market': ['Saddar', 'Karachi'],
-  'Jama Cloth Market': ['M.A. Jinnah Road', 'Saddar', 'Karachi'],
+  'Jama Business Market': ['M.A. Jinnah Road', 'Saddar', 'Karachi'],
   'Tariq Road': ['PECHS', 'Karachi'],
   'Hyderi Market': ['North Nazimabad', 'Karachi'],
   'Shershah Market': ['SITE', 'Karachi'],
@@ -104,7 +104,7 @@ export const DEFAULT_SUBAREA_AREAS_MAP: Record<string, string[]> = {
   'Cliff Shopping Mall': ['Clifton', 'Karachi'],
   'Ashiana Center': ['Clifton', 'Karachi'],
   'Anarkali Bazaar': ['Lahore', 'Punjab'],
-  'Azam Cloth Market': ['Lahore', 'Punjab'],
+  'Azam Business Market': ['Lahore', 'Punjab'],
   'Liberty Market': ['Gulberg', 'Lahore'],
   'Ichhra Bazaar': ['Lahore', 'Punjab'],
   'Rail Bazaar': ['Faisalabad', 'Punjab'],

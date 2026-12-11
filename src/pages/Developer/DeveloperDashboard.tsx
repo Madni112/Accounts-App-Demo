@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../Context/supabaseClient';
 import { toast } from 'react-hot-toast';
@@ -734,7 +734,7 @@ const DeveloperDashboard: React.FC = () => {
             full_name: salesmanToAssignLogin.name.trim(),
             role: assignLoginRole,
             tenant_id: cleanSlug,
-            business_name: 'ACCOUNTS APP DEMO CLOTH',
+            business_name: 'ACCOUNTS APP DEMO',
             allowed_modules: roleModules,
           },
         },
@@ -749,7 +749,7 @@ const DeveloperDashboard: React.FC = () => {
           slug: cleanSlug,
           email: assignLoginEmail.trim(),
           business_activity: assignLoginRole,
-          seller_address: 'Accounts App Demo Cloth',
+          seller_address: 'Accounts App Demo',
           allowed_modules: roleModules,
         },
       ], { onConflict: 'slug' });
@@ -1167,7 +1167,7 @@ const DeveloperDashboard: React.FC = () => {
             full_name: newEmployee.name.trim(),
             role: newEmployee.role,
             tenant_id: cleanSlug,
-            business_name: 'ACCOUNTS APP DEMO CLOTH',
+            business_name: 'ACCOUNTS APP DEMO',
             allowed_modules: newEmployee.modules,
           },
         },
@@ -1183,7 +1183,7 @@ const DeveloperDashboard: React.FC = () => {
             slug: cleanSlug,
             email: newEmployee.email.trim(),
             business_activity: newEmployee.role,
-            seller_address: 'Accounts App Demo Cloth',
+            seller_address: 'Accounts App Demo',
             allowed_modules: newEmployee.modules,
             location_id: newEmployee.role === 'Warehouse Manager' && newEmployee.location_id ? Number(newEmployee.location_id) : null,
           },
@@ -1197,7 +1197,7 @@ const DeveloperDashboard: React.FC = () => {
               slug: cleanSlug,
               email: newEmployee.email.trim(),
               business_activity: newEmployee.role,
-              seller_address: 'Accounts App Demo Cloth',
+              seller_address: 'Accounts App Demo',
               allowed_modules: newEmployee.modules,
               location_id: newEmployee.role === 'Warehouse Manager' && newEmployee.location_id ? Number(newEmployee.location_id) : null,
             },
@@ -1727,7 +1727,7 @@ const DeveloperDashboard: React.FC = () => {
               <MdSecurity />
             </div>
             <h2 className="text-2xl font-black tracking-tight text-black dark:text-white">Master Role & Dev Console</h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Employee Access & Roles Control for ACCOUNTS APP DEMO CLOTH</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Employee Access & Roles Control for ACCOUNTS APP DEMO</p>
           </div>
 
           {authError && (
@@ -1790,7 +1790,7 @@ const DeveloperDashboard: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-black text-black dark:text-white tracking-tight">ACCOUNTS APP DEMO CLOTH</h1>
+              <h1 className="text-xl font-black text-black dark:text-white tracking-tight">ACCOUNTS APP DEMO</h1>
               <span className="bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/30">
                 Employee Role & Access Control
               </span>
@@ -2195,7 +2195,7 @@ const DeveloperDashboard: React.FC = () => {
                   </p>
                 </div>
                 <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs px-3 py-1 rounded-full border border-emerald-500/20 font-semibold flex items-center gap-1.5">
-                  <MdSecurity /> ACCOUNTS APP DEMO CLOTH RBAC
+                  <MdSecurity /> ACCOUNTS APP DEMO RBAC
                 </span>
               </div>
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   getVoucherPrintSize,
@@ -940,7 +940,7 @@ const SettingsPage: React.FC = () => {
       const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
       saveAs(new Blob([wbout], { type: 'application/octet-stream' }), `Uzair_Jibran_Cloth_Backup_${new Date().toISOString().slice(0, 10)}.xlsx`);
       triggerFeedbackSound('success', userEmail);
-      toast.success('Complete Wholesale Cloth backup generated successfully!');
+      toast.success('Complete Wholesale Business backup generated successfully!');
     } catch (err: any) {
       toast.error('Backup failed: ' + err.message);
     } finally {

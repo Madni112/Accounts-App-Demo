@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import * as XLSX from 'xlsx';
 import { supabase } from '../../../Context/supabaseClient';
 import { toast } from 'react-hot-toast';
@@ -536,7 +536,7 @@ export const VendorImportModal: React.FC<VendorImportModalProps> = ({
         '0333-5566778',
         'Faisalabad',
         'Clock Tower Market',
-        'Shop 18, Main Cloth Market, Faisalabad',
+        'Shop 18, Main Business Market, Faisalabad',
         'Punjab',
         125000,
         'Credit',

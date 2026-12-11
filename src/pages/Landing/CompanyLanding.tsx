@@ -76,7 +76,7 @@ const CompanyLanding: React.FC = () => {
             <div>
               <div className="flex items-center gap-1.5 font-black text-sm sm:text-base tracking-tight leading-tight">
                 <span className="text-emerald-600 dark:text-emerald-400">ACCOUNTS APP DEMO</span>
-                <span className="text-slate-900 dark:text-white">CLOTH</span>
+                <span className="text-slate-900 dark:text-white">BUSINESS</span>
               </div>
               <p className="text-[9px] text-slate-500 dark:text-slate-400 font-mono tracking-wider uppercase font-semibold">
                 Textile & Wholesale ERP System
@@ -141,7 +141,7 @@ const CompanyLanding: React.FC = () => {
 
             {/* H1 Headline */}
             <h1 className="text-3xl sm:text-5xl lg:text-[46px] font-black tracking-tight text-slate-950 dark:text-white leading-[1.15]">
-              The Operating System for Modern Textile & Cloth Enterprise.
+              The Operating System for Modern Textile & Business Enterprise.
             </h1>
 
             {/* Subtitle Details */}
@@ -354,7 +354,7 @@ const CompanyLanding: React.FC = () => {
         </div>
 
         <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950 dark:text-white max-w-3xl mx-auto">
-          Built for High-Velocity Textile & Cloth Distribution
+          Built for High-Velocity Textile & Business Distribution
         </h2>
         
         <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3">
@@ -677,7 +677,7 @@ const CompanyLanding: React.FC = () => {
           </div>
 
           <div className="text-center sm:text-right text-[11px]">
-            Engineered and maintained natively by <span className="text-slate-700 dark:text-slate-300 font-semibold">NHT ENTERPRISES (Abdul Sattar)</span> for <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Accounts App Demo Cloth</span>.
+            Engineered and maintained natively by <span className="text-slate-700 dark:text-slate-300 font-semibold">NHT ENTERPRISES (Abdul Sattar)</span> for <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Accounts App Demo</span>.
           </div>
         </div>
       </footer>
