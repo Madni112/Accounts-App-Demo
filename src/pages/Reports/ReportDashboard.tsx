@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+﻿import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase } from '../../Context/supabaseClient';
 import { toast } from 'react-hot-toast';
@@ -3473,7 +3473,7 @@ export const ReportDashboard: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <h1 className="text-xl font-black text-slate-950 uppercase tracking-tight">
-                    Uzair Jibran Cloth
+                    Accounts App Demo Cloth
                   </h1>
                   <div className="text-[10px] text-slate-600 font-medium">
                     Cloth Retail & Wholesale Accounts Management

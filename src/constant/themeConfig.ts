@@ -1,4 +1,4 @@
-export const SHOW_THEME_COLOR_PICKER = true; // Set to false to hide in dev if needed
+﻿export const SHOW_THEME_COLOR_PICKER = true; // Set to false to hide in dev if needed
 
 export interface ThemeColor {
   name: string;
@@ -336,10 +336,10 @@ export function applyAccentColor(hexColor: string) {
     const darkerHex = `rgb(${darkerR}, ${darkerG}, ${darkerB})`;
 
     // Dynamic style tag that globally overrides brand primary classes to the active accent color
-    let styleTag = document.getElementById('uj-cloth-dynamic-theme');
+    let styleTag = document.getElementById('demo-cloth-dynamic-theme');
     if (!styleTag) {
       styleTag = document.createElement('style');
-      styleTag.id = 'uj-cloth-dynamic-theme';
+      styleTag.id = 'demo-cloth-dynamic-theme';
       document.head.appendChild(styleTag);
     }
 

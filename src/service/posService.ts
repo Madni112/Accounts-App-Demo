@@ -1,4 +1,4 @@
-import { supabase } from '../Context/supabaseClient';
+﻿import { supabase } from '../Context/supabaseClient';
 
 export interface PosOrderItem {
   id?: string;
@@ -248,7 +248,7 @@ const STORAGE_VISIBILITY = 'uj_pos_visibility_v1';
 
 export const DEFAULT_POS_SETTINGS: PosSettings = {
   terminal_name: 'Register 01',
-  store_title: 'Uzair Jibran Cloth',
+  store_title: 'Accounts App Demo Cloth',
   store_address: 'Cloth Market, Hyderabad, Sindh',
   store_phone: '+92 300 1234567',
   tax_id: 'NTN-786110',
@@ -476,7 +476,7 @@ export const DEMO_ORDERS_NOV_1: PosOrder[] = [
     order_number: 'Order-01-11-2026-005',
     shift_id: 'shift-1793540103336',
     cashier_id: 'cashier-3',
-    cashier_name: 'Uzair Jibran',
+    cashier_name: 'Accounts App Demo',
     customer_id: 'cust-walkin',
     customer_name: 'Bilal Ahmed',
     customer_tier: 'Regular',
@@ -631,7 +631,7 @@ export const posService = {
         require_manager_for_discount: true,
         require_manager_for_refund: true,
         assigned_cashiers: [
-          { id: 'cashier-1', name: 'Uzair Jibran', pin_code: '1234', role: 'supervisor', active: true, avatar_color: '#3b82f6' },
+          { id: 'cashier-1', name: 'Accounts App Demo', pin_code: '1234', role: 'supervisor', active: true, avatar_color: '#3b82f6' },
           { id: 'cashier-2', name: 'Alex Rivera', pin_code: '4321', role: 'cashier', active: true, avatar_color: '#10b981' },
           { id: 'cashier-3', name: 'Counter Staff', pin_code: '0000', role: 'cashier', active: true, avatar_color: '#8b5cf6' }
         ],
@@ -800,7 +800,7 @@ export const posService = {
         s402.cash_out = 2500;
         s402.expected_cash = (s402.opening_float || 5000) + 27400 - 2500;
         s402.closing_petty_cash = (s402.opening_petty_cash || 5000) + 27400 - 2500;
-        s402.closing_notes = 'Consolidated session on 01-11-2026 with Uzair, Jibran, Uzair Jibran sales & refund';
+        s402.closing_notes = 'Consolidated session on 01-11-2026 with Uzair, Jibran, Accounts App Demo sales & refund';
         localStorage.setItem(STORAGE_SHIFTS, JSON.stringify(list));
       }
       return list;

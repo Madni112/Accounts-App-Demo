@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+﻿import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { TH_TRANSLATIONS, TOKEN_TRANSLATIONS } from './translationsData';
 
 export type Language = 'en' | 'ur';
@@ -244,8 +244,8 @@ export const QUICK_MAP: Record<string, string> = {
     'no transaction voucher slips documented inside system history logs': 'کوئی واؤچر ریکارڈ نہیں ملا۔',
 
   // Top Nav & Brand
-    'uzair jibran cloth': 'عزیر جبران کلوتھ',
-    'uzair jibran': 'عزیر جبران',
+    'accounts app demo cloth': 'عزیر جبران کلوتھ',
+    'accounts app demo': 'عزیر جبران',
     'cloth erp': 'کلوتھ کھاتہ',
     'cloth retail & wholesale': 'کلوتھ ریٹیل اینڈ ہول سیل',
     'retail & wholesale': 'ریٹیل اینڈ ہول سیل',

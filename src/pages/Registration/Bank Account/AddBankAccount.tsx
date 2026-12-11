@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
@@ -211,7 +211,7 @@ const AddBank = () => {
                                     </label>
                                     <input
                                         name="accountTitle"
-                                        placeholder="e.g. Uzair Jibran Cloth - Main Collection"
+                                        placeholder="e.g. Accounts App Demo Cloth - Main Collection"
                                         onChange={handleChange}
                                         value={values.accountTitle}
                                         className={`w-full rounded-xl border px-3.5 h-10 bg-slate-50/50 dark:bg-slate-800/50 text-xs font-semibold outline-none focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 transition ${

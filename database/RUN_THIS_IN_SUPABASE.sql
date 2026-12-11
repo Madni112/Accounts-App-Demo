@@ -1,4 +1,4 @@
--- ====================================================================
+﻿-- ====================================================================
 -- XENITH ERP - UNIVERSAL PRODUCTION SETUP
 -- Run this directly in Supabase SQL Editor
 -- ====================================================================
@@ -718,14 +718,14 @@ END $$;
 -- 6. SEED DATA (Now runs after all columns exist with 100% certainty)
 INSERT INTO public.tenants (slug, name, email)
 VALUES
-    ('uzair', 'Uzair Jibran Cloth', 'admin@uzairjibrancloth.com'),
+    ('uzair', 'Accounts App Demo Cloth', 'admin@uzairjibrancloth.com'),
     ('bashir', 'NHT ENTERPRISE - Master', 'admin@nhtenterprise.com'),
     ('demo', 'Xenith ERP Demo', 'demo@xenitherp.com')
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO public.companies (tenant_id, name, address, phone)
 VALUES
-    ('uzair', 'Uzair Jibran Cloth (Main Store)', 'Main Cloth Market', '0300-1234567'),
+    ('uzair', 'Accounts App Demo Cloth (Main Store)', 'Main Cloth Market', '0300-1234567'),
     ('bashir', 'NHT ENTERPRISE (Main Showroom)', 'Plot 12-A, Commercial Area, Hyderabad', '0300-1234567'),
     ('bashir', 'Al-Madina Traders', 'Shop # 4, Ceramic Market, Saddar', '0312-7654321')
 ON CONFLICT DO NOTHING;
@@ -900,6 +900,7 @@ ALTER TABLE public.delivery_challans ADD COLUMN IF NOT EXISTS freight_payment_st
 ALTER TABLE public.delivery_challans ADD COLUMN IF NOT EXISTS freight_charges NUMERIC(15, 2) DEFAULT 0.00;
 
 -- Minimal Default Chart of Accounts for Cloth Retail & Wholesale Business
+CREATE UNIQUE INDEX IF NOT EXISTS idx_chart_of_accounts_account_code ON public.chart_of_accounts (account_code);
 INSERT INTO public.chart_of_accounts (account_code, ac_code, account_title, ac_title, category_code, sub_category_code, control_code, balance_nature, opening_balance, notes)
 VALUES
   ('1010-001', '1010-001', 'Cash in Hand', 'Cash in Hand', '1. ASSETS', 'Current Assets', 'Cash', 'Debit', 0.00, 'Main shop counter cash drawer'),

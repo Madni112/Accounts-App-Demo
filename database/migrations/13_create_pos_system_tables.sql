@@ -1,4 +1,4 @@
--- ====================================================================
+﻿-- ====================================================================
 -- NOOR HORIZON TECHNOLOGIES ERP - MIGRATION
 -- Migration: 13_create_pos_system_tables.sql
 -- Description: Dedicated tables for Universal Point of Sale (POS) Suite
@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS public.pos_settings (
     id VARCHAR(64) PRIMARY KEY DEFAULT 'default',
     tenant_id VARCHAR(64) DEFAULT 'uzair',
     terminal_name VARCHAR(128) DEFAULT 'Register 01',
-    store_title VARCHAR(255) DEFAULT 'Uzair Jibran Cloth',
+    store_title VARCHAR(255) DEFAULT 'Accounts App Demo Cloth',
     store_address TEXT DEFAULT 'Cloth Market, Hyderabad, Sindh',
     store_phone VARCHAR(64) DEFAULT '+92 300 1234567',
     tax_id VARCHAR(64) DEFAULT 'NTN-786110',

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ClickOutside from '../ClickOutside';
 import { LuLogOut, LuBuilding2, LuMail, LuSettings, LuLanguages } from 'react-icons/lu';
@@ -54,7 +54,7 @@ const DropdownUser = () => {
 
   // Translate brand company and role when in Urdu mode
   const displayCompanyName = isRTL
-    ? (rawCompanyName.toLowerCase().includes('uzair jibran') ? 'عزیر جبران کلوتھ' : getUrduText(rawCompanyName))
+    ? (rawCompanyName.toLowerCase().includes('accounts app demo') ? 'عزیر جبران کلوتھ' : getUrduText(rawCompanyName))
     : rawCompanyName;
 
   const displayRole = isRTL

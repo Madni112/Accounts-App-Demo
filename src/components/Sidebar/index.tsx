@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import SidebarLinkGroup from './SidebarLinkGroup';
@@ -703,7 +703,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }: SidebarProps) => {
                 style={{ color: isLightSidebar ? '#0F172A' : '#FFFFFF' }}
                 className={`font-black tracking-tight text-sm leading-tight truncate ${isRTL ? 'font-sans' : 'font-cinzel'}`}
               >
-                {isRTL ? 'عزیر جبران کلوتھ' : (brand.fullName || 'UZAIR JIBRAN CLOTH')}
+                {isRTL ? 'عزیر جبران کلوتھ' : (brand.fullName || 'ACCOUNTS APP DEMO CLOTH')}
               </span>
               <span
                 style={{ color: isLightSidebar ? '#64748B' : '#94A3B8' }}

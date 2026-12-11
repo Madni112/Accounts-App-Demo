@@ -1,6 +1,6 @@
-/**
+﻿/**
  * Commercial Invoicing & Billing Utilities
- * UZAIR JIBRAN CLOTH
+ * ACCOUNTS APP DEMO CLOTH
  */
 
 export interface InvoiceItemPayload {

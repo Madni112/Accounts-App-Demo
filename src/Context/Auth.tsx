@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+﻿import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from './supabaseClient';
 import * as RoleRoutes from '../Navigation/Roles';
@@ -55,7 +55,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   });
   const [tenantId, setTenantId] = useState<string | null>('bashir');
-  const [businessName, setBusinessName] = useState<string | null>('UZAIR JIBRAN CLOTH');
+  const [businessName, setBusinessName] = useState<string | null>('ACCOUNTS APP DEMO CLOTH');
   const [userEmail, setUserEmail] = useState<string | null>(() => {
     try {
       return localStorage.getItem('zac_user_email') || null;
@@ -271,7 +271,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUserEmail(email || null);
       setRole(userRole);
       setTenantId('uzair');
-      setBusinessName('UZAIR JIBRAN CLOTH');
+      setBusinessName('ACCOUNTS APP DEMO CLOTH');
       setAllowedModules(userPermissions);
       setUserLocationId(locId);
       setUserLocationName(locName);
@@ -292,7 +292,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUserEmail(null);
       setRole('Super Admin');
       setTenantId(null);
-      setBusinessName('UZAIR JIBRAN CLOTH');
+      setBusinessName('ACCOUNTS APP DEMO CLOTH');
       setUserLocationId(null);
       setUserLocationName(null);
       setUserName(null);

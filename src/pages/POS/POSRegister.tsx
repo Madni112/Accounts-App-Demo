@@ -1,4 +1,4 @@
-import { createPortal } from 'react-dom';
+﻿import { createPortal } from 'react-dom';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -152,7 +152,7 @@ export const POSRegister: React.FC<POSRegisterProps> = ({ embedded, onBack }) =>
   // Helper to normalize counter names e.g. "Register 01 (Main Counter)" -> "register 01"
   const cleanCounterKey = (name?: string) => (name || '').toLowerCase().replace(/\s*\(.*?\)/g, '').trim();
 
-  // Helper to normalize cashier names e.g. "Uzair Jibran" vs "uzairjibran"
+  // Helper to normalize cashier names e.g. "Accounts App Demo" vs "uzairjibran"
   const normCashierName = (name?: string) => (name || '').toLowerCase().replace(/[\s._-]+/g, '');
 
   // Helper to match any shift terminal_code to a configured terminal name

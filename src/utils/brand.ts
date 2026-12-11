@@ -1,8 +1,8 @@
-/**
- * Dynamic Enterprise Branding Configuration for Uzair Jibran Cloth
+﻿/**
+ * Dynamic Enterprise Branding Configuration for Accounts App Demo Cloth
  * 
  * Guarantees zero cross-contamination so brand name, codes, and credentials
- * remain strictly scoped to UZAIR JIBRAN CLOTH.
+ * remain strictly scoped to ACCOUNTS APP DEMO CLOTH.
  */
 
 export interface BrandConfig {
@@ -29,13 +29,13 @@ export function getBrandConfig(): BrandConfig {
   return {
     isAlm: false,
     code: 'UJC',
-    name: 'Uzair Jibran Cloth',
-    fullName: 'UZAIR JIBRAN CLOTH',
+    name: 'Accounts App Demo Cloth',
+    fullName: 'ACCOUNTS APP DEMO CLOTH',
     brandWord1: 'UZAIR',
     brandWord2: 'JIBRAN',
     brandSuffix: 'CLOTH',
     shortName: 'UJC',
-    portalName: 'Uzair Jibran Cloth (UJC)',
+    portalName: 'Accounts App Demo Cloth (UJC)',
     adminEmail: 'uzairjibran@nht.com',
     supportPhone: '0312-8039911',
     address: 'Cloth Market, Pakistan',

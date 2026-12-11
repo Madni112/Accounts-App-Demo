@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+﻿import React, { createContext, useContext } from 'react';
 
 export interface TenantContextType {
   tenantSlug: string;
@@ -9,7 +9,7 @@ export interface TenantContextType {
 const TenantContext = createContext<TenantContextType>({
   tenantSlug: 'default',
   branchId: 1,
-  tenantName: 'UZAIR JIBRAN CLOTH'
+  tenantName: 'ACCOUNTS APP DEMO CLOTH'
 });
 
 export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -18,7 +18,7 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       value={{
         tenantSlug: 'default',
         branchId: 1,
-        tenantName: 'UZAIR JIBRAN CLOTH'
+        tenantName: 'ACCOUNTS APP DEMO CLOTH'
       }}
     >
       {children}

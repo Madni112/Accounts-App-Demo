@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Human Resource Service with Supabase Backend & Resilient Offline/Local Fallback
  */
 import { supabase } from '../Context/supabaseClient';
@@ -1845,8 +1845,8 @@ export const getLoans = async (_tenantSlug?: string, _branchId?: number) => {
   }
   if (banks.length === 0) {
     banks = [
-      { id: 1, bankName: 'Meezan Bank', accountTitle: 'UZAIR JIBRAN CLOTH', accountNumber: '0102030405' },
-      { id: 2, bankName: 'Habib Bank Limited (HBL)', accountTitle: 'UZAIR JIBRAN CLOTH', accountNumber: '9876543210' }
+      { id: 1, bankName: 'Meezan Bank', accountTitle: 'ACCOUNTS APP DEMO CLOTH', accountNumber: '0102030405' },
+      { id: 2, bankName: 'Habib Bank Limited (HBL)', accountTitle: 'ACCOUNTS APP DEMO CLOTH', accountNumber: '9876543210' }
     ];
   }
 
