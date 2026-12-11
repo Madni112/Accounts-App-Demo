@@ -246,8 +246,8 @@ export const QUICK_MAP: Record<string, string> = {
   // Top Nav & Brand
     'accounts app demo': 'عزیر جبران کلوتھ',
     'accounts app demo': 'عزیر جبران',
-    'cloth erp': 'کلوتھ کھاتہ',
-    'cloth retail & wholesale': 'کلوتھ ریٹیل اینڈ ہول سیل',
+    'business erp': 'کلوتھ کھاتہ',
+    'business retail & wholesale': 'کلوتھ ریٹیل اینڈ ہول سیل',
     'retail & wholesale': 'ریٹیل اینڈ ہول سیل',
     'super admin': 'سپر ایڈمن',
     'admin': 'ایڈمن',

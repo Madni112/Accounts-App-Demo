@@ -58,7 +58,7 @@ const DropdownUser = () => {
     : rawCompanyName;
 
   const displayRole = isRTL
-    ? (rawRole.toLowerCase().includes('retail') || rawRole.toLowerCase().includes('cloth')
+    ? (rawRole.toLowerCase().includes('retail') || rawRole.toLowerCase().includes('business')
         ? 'کلوتھ ریٹیل اینڈ ہول سیل'
         : rawRole.toLowerCase().includes('admin')
         ? 'سپر ایڈمن'

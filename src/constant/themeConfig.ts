@@ -336,10 +336,10 @@ export function applyAccentColor(hexColor: string) {
     const darkerHex = `rgb(${darkerR}, ${darkerG}, ${darkerB})`;
 
     // Dynamic style tag that globally overrides brand primary classes to the active accent color
-    let styleTag = document.getElementById('demo-cloth-dynamic-theme');
+    let styleTag = document.getElementById('demo-business-dynamic-theme');
     if (!styleTag) {
       styleTag = document.createElement('style');
-      styleTag.id = 'demo-cloth-dynamic-theme';
+      styleTag.id = 'demo-business-dynamic-theme';
       document.head.appendChild(styleTag);
     }
 

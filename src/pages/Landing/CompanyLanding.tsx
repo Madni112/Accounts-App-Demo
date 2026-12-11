@@ -146,7 +146,7 @@ const CompanyLanding: React.FC = () => {
 
             {/* Subtitle Details */}
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed max-w-xl">
-              Consolidate high-volume cloth distribution, multi-godown fabric inventory, computerized wholesale billing, and customer credit ledgers into a single, synchronized source of truth.
+              Consolidate high-volume business distribution, multi-godown fabric inventory, computerized wholesale billing, and customer credit ledgers into a single, synchronized source of truth.
             </p>
 
             {/* Dual Button Group (High-contrast: White on dark theme, Black on light theme) */}
@@ -358,7 +358,7 @@ const CompanyLanding: React.FC = () => {
         </h2>
         
         <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3">
-          Designed specifically for cloth merchants, wholesalers, and retail chains requiring uncompromising audit accuracy and zero operational latency.
+          Designed specifically for business merchants, wholesalers, and retail chains requiring uncompromising audit accuracy and zero operational latency.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 text-left">
@@ -619,7 +619,7 @@ const CompanyLanding: React.FC = () => {
           </div>
 
           <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-950 dark:text-white max-w-2xl mx-auto">
-            Ready to streamline your cloth wholesale & retail operations?
+            Ready to streamline your business wholesale & retail operations?
           </h2>
 
           <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm max-w-xl mx-auto mt-3 leading-relaxed">

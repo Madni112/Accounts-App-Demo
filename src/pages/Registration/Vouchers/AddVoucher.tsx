@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { Formik, Form, FieldArray } from 'formik';
 import * as Yup from 'yup';
@@ -66,7 +66,7 @@ const PRESET_DEFINITIONS: Record<string, PresetMeta> = {
     defaultDebitOrCredit: 'Credit',
     amountLabel: 'Return Credit Amount (PKR)',
     partyLabel: 'Customer Account',
-    descPlaceholder: 'e.g. Return of 10 thaan defective cloth',
+    descPlaceholder: 'e.g. Return of 10 thaan defective business',
     badgeColor: 'text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-800',
     badgeBg: 'bg-amber-50 dark:bg-amber-950/50'
   },
